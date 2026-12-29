@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="society">
+<head>
+<meta charset="utf-8">
+<title>Red Rising DataPad</title>
+<meta name="claude:search" content="An interactive fan reference to the Red Rising novels, styled as an in-universe DataPad with a gold Society look and a red Sons of Ares look. Readers pick the book they have finished and later spoilers stay redacted. It has a solar system map, a pyramid of the 14 Colors, a ship size comparison and searchable dossiers on characters, Houses and battles. Also a wiki, codex or lore terminal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0c;--p1:#121216;--p2:#1a1a20;--ln:#34312a;--ac:#d4af37;--act:#e3c466;--ink:#f3ead2;--mut:#a89f89;--warn:#e9a63a;--bad:#e8604c;--ok:#8fbf9a;--on:#14110a;
+--h:"Rajdhani","Barlow Condensed","Arial Narrow",sans-serif;--m:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--c:12px}
+:root[data-mode=ares]{--bg:#0a0909;--p1:#140f0f;--p2:#1e1413;--ln:#4a221d;--ac:#c0392b;--act:#ff7a62;--ink:#f4e3d6;--mut:#b39a8c;--warn:#ffb000;--ok:#d9b36a;--on:#fff4ee}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}html{color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--m);color-scheme:dark;overflow:hidden;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:0}
+svg{display:block}
+.cut{clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+/* a chamfered plate: outer shape is the border colour, ::before is the face */
+.pl{position:relative;isolation:isolate;background:var(--ln);clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.pl::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--face,var(--p1));clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+button.pl:hover,.pl.on{background:var(--ac)}button.pl:hover{--face:var(--p2)}
+button.pl:focus-visible{outline:0;background:var(--act);--face:var(--p2)}
+.mut{color:var(--mut)}.act{color:var(--act)}
+/* ---- chassis ---- */
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/92px minmax(0,1fr)}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 16px;background:linear-gradient(#1d1c1f,#111013);border-bottom:2px solid var(--ac)}
+:root[data-mode=ares] #top{background:linear-gradient(#241614,#120c0b)}
+#brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+#brand svg{width:38px;height:38px;flex:none}
+#brand b{font:700 18px/1.1 "Orbitron",var(--h);display:block;color:var(--act)}
+#brand small{font-size:12px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clr{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;--c:9px;--face:#050506;background:var(--ac)}
+#clr label{font-size:12px;line-height:1.2;color:var(--mut)}
+#book{appearance:none;background:var(--p2) linear-gradient(45deg,transparent 50%,var(--act) 50%) no-repeat right 12px center/8px 8px;border:0;padding:0 34px 0 12px;height:38px;font-size:15px;font-weight:700;color:var(--act);width:236px}
+#book option{background:#111;color:#eee}
+.tg{height:44px;min-width:44px;padding:0 12px;display:grid;grid-auto-flow:column;gap:8px;place-items:center;font-size:13px;--c:9px;white-space:nowrap}
+.tg svg{width:20px;height:20px}
+.tg[aria-pressed=false]{color:var(--mut)}
+.tg[aria-pressed=true]{color:var(--act)}
+#nav{background:linear-gradient(90deg,#0d0d10,#151418);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:10px 8px;gap:8px}
+#nav button{display:grid;justify-items:center;gap:5px;padding:12px 2px 9px;font:600 14px/1.1 var(--h);color:var(--mut);border-left:3px solid transparent;text-align:center}
+#nav svg{width:28px;height:28px}
+#nav button:hover{color:var(--ink);background:#ffffff08}
+#nav button[aria-current=page]{color:var(--act);border-color:var(--ac);background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 24%,transparent),transparent)}
+#main{overflow:auto;padding:clamp(16px,2.4vw,32px);scrollbar-color:var(--ac) transparent;background:
+ radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--ac) 9%,transparent),transparent),
+ linear-gradient(#ffffff05 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/48px 48px}
+#main:focus{outline:0}
+.view{max-width:1320px;margin:auto}
+.vh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 28px;margin-bottom:20px}
+.vh p{max-width:62ch;color:var(--mut);margin-top:6px}
+/* ---- redaction ---- */
+.rd{display:block;width:100%;margin:8px 0;height:32px;overflow:hidden;font-size:12px;line-height:32px;padding:0 10px;white-space:nowrap;color:var(--act);
+ background:repeating-linear-gradient(115deg,#000 0 14px,#17120f 14px 28px);background-size:200% 100%;border-left:3px solid var(--ac);animation:crawl 14s linear infinite}
+.rd.s{display:inline-block;width:auto;height:28px;line-height:28px;margin:0;vertical-align:middle}
+.rd:hover{color:#fff;animation:crawl 1.6s linear infinite}
+@keyframes crawl{to{background-position:-198px 0}}
+.shake{animation:shake .32s!important}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fresh{animation:fresh 1.5s ease-out}
+@keyframes fresh{0%{background:var(--ac);color:transparent}35%{background:color-mix(in srgb,var(--ac) 50%,transparent);color:var(--ink)}100%{background:transparent}}
+.est{font-size:12px;color:var(--warn);white-space:nowrap}
+/* ---- shared ---- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:3px 12px;font-size:13px;--c:7px}
+.chip i,.dot{width:9px;height:9px;flex:none;background:var(--k,var(--ac));transform:rotate(45deg);display:inline-block}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--s)}
+.st.ok{--s:var(--ok)}.st.warn{--s:var(--warn)}.st.bad{--s:var(--bad)}.st.dead{--s:transparent}.st.dead::before{border:2px solid var(--bad)}
+.sec{margin-top:22px}.sec>h3{padding-bottom:6px;border-bottom:1px solid var(--ln);margin-bottom:10px}
+.log{list-style:none;margin:0;padding:0}
+.log li{position:relative;padding:0 0 12px 20px}
+.log li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;background:var(--ac);transform:rotate(45deg)}
+.log small{display:block;font-size:12px;color:var(--mut)}
+dl{margin:0}
+.kv>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.kv dt{color:var(--mut);font-size:13px}.kv dd{margin:0}
+.btn{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:10px;font:700 17px var(--h);--c:9px}
+.btn.pri{background:var(--ac);--face:var(--ac);color:var(--on)}.btn.pri:hover{background:var(--act);--face:var(--act);color:#14110a}
+/* ---- dashboard ---- */
+#strip{padding:18px 18px 14px;--c:20px;--face:#060609}
+#strip .hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 32px;align-items:end}
+#strip p{max-width:64ch}
+#line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0 6px;position:relative}
+#line::before{content:"";position:absolute;left:0;right:0;top:62px;height:1px;background:linear-gradient(90deg,#ffcf6a,var(--ln) 12%)}
+#line button{display:grid;justify-items:center;text-align:center;gap:2px;padding:0 4px 8px;position:relative}
+#line svg{width:100%;height:124px;overflow:visible}
+#line b{font:700 19px/1.1 var(--h)}
+#line span{font-size:12px;line-height:1.35;color:var(--k)}
+#line button:hover b{color:var(--act)}
+.bar{display:flex;height:16px;margin-top:12px;gap:2px}.bar i{background:var(--k);flex:var(--n)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px}.key span{display:inline-flex;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px}
+#dotd{padding:20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;--c:18px}
+#jump{display:grid;gap:10px;align-content:stretch}
+#jump button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 16px;min-height:62px}
+#jump svg{width:34px;height:34px;color:var(--act)}#jump b{font:700 18px/1.15 var(--h);display:block}#jump small{color:var(--mut);font-size:12px;line-height:1.35;display:block}
+#jump em{font:700 24px var(--h);font-style:normal;color:var(--act)}
+.port{aspect-ratio:3/4;width:100%;background:#060608}
+.foot{margin-top:26px;color:var(--mut);font-size:13px;max-width:90ch}
+/* ---- map ---- */
+#mapbox{position:relative;--c:20px;--face:#050508}
+#map{width:100%;height:clamp(500px,calc(100vh - 290px),760px)}
+#map text{font:600 14px var(--h);fill:var(--ink);paint-order:stroke;stroke:#050508;stroke-width:4px}
+#map .fc{font:500 12px var(--m)}
+.w{cursor:pointer}.w:focus{outline:0}.w .hit{fill:transparent}.w .ret{opacity:0}.w:hover .ret,.w:focus-visible .ret,.w.on .ret{opacity:1}
+.orb{fill:none;stroke:var(--ln)}
+.orbd{fill:none;stroke:var(--ac);stroke-width:1.5;opacity:.8;stroke-dasharray:60 1000;animation:orb var(--t) linear infinite}
+@keyframes orb{to{stroke-dashoffset:-1060}}
+#wl{margin-top:14px}
+/* ---- dialogs ---- */
+dialog{color:var(--ink);background:transparent;border:0;padding:0;max-width:none;max-height:none}
+dialog::backdrop{background:#000000b0}
+#slide{margin:0 0 0 auto;height:100%;width:min(480px,100vw);background:var(--p1);border-left:3px solid var(--ac);overflow:auto}
+#slide[open]{animation:sl .24s ease-out}@keyframes sl{from{transform:translateX(60px);opacity:0}}
+#modal{margin:auto;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--ac);padding:1px;--c:22px}
+#modal>div{background:var(--p1);--c:22px;padding:26px}
+#modal[open]{animation:md .2s ease-out}@keyframes md{from{transform:scale(.97);opacity:0}}
+#slide>div{padding:22px}
+.x{float:right;width:44px;height:44px;margin:-6px -6px 8px 12px;font-size:20px;display:grid;place-items:center;text-align:center;--c:9px}
+.dh{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px}
+.dh h2{font-size:clamp(27px,4vw,36px)}
+.globe{height:170px;margin:4px 0 14px;width:100%}
+/* ---- colors ---- */
+#cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+#pyr{width:100%;height:auto;max-height:calc(100vh - 230px);min-height:340px}
+#pyr g{cursor:pointer}#pyr g:focus{outline:0}
+#pyr polygon{fill:color-mix(in srgb,var(--k) 24%,#0b0b0e);stroke:var(--k);stroke-width:1.5;transition:fill .15s}
+#pyr g:hover polygon,#pyr g:focus-visible polygon{fill:color-mix(in srgb,var(--k) 46%,#0b0b0e)}
+#pyr g.on polygon{fill:var(--k);stroke:#fff;stroke-width:3}
+#pyr .s{color:var(--k)}#pyr g.on .s{color:#08080a}
+#pyr text{font:700 17px var(--h);fill:var(--ink);text-anchor:middle}#pyr g.on text{fill:#08080a}
+#spec{padding:24px;--c:20px}
+#spec .sg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:20px;align-items:center}
+#spec .sg svg{width:140px;height:140px;color:var(--k);background:#060608}
+#spec h2{font-size:42px;color:color-mix(in srgb,var(--k) 75%,#fff)}
+.htb{height:8px;background:#060608;margin-top:8px;position:relative}.htb i{position:absolute;top:0;bottom:0;background:var(--k)}
+.ppl button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;min-height:44px;border-bottom:1px solid var(--ln)}
+.ppl b{font:700 18px var(--h)}.ppl button:hover b{color:var(--act)}
+.ppl>div{padding:9px 0;border-bottom:1px solid var(--ln)}
+/* ---- hangar ---- */
+#dock{--c:20px;--face:#060609;padding:16px}
+#bay{width:100%}
+#bay text{font:600 14px var(--h);fill:var(--ink)}#bay .d{font:500 12px var(--m);fill:var(--mut)}
+#bay g.sh{cursor:pointer;color:var(--mut)}#bay g.sh:hover,#bay g.sh.on,#bay g.sh:focus-visible{color:var(--act)}#bay g.sh:focus{outline:0}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:12px}
+.seg{display:flex;gap:4px}.seg .tg{padding:0 16px}
+#zoomw{display:flex;align-items:center;gap:12px;flex:1 1 280px}#zoom{flex:1;accent-color:var(--ac);height:44px;min-width:120px}
+#shipd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+#shipd>div{padding:22px;--c:18px}
+.sil{width:100%;height:auto;max-height:190px;color:var(--act);margin:8px 0 12px}
+/* ---- database ---- */
+#q{width:100%;height:52px;background:#050506;border:1px solid var(--ln);border-left:4px solid var(--ac);padding:0 16px;font-size:16px}
+#q::placeholder{color:var(--mut)}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:12px}
+.card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:14px;align-items:center;min-height:104px;width:100%}
+.card b{font:700 19px/1.1 var(--h);display:block}.card small{font-size:12px;line-height:1.4;color:var(--mut);display:block;margin:3px 0 5px}
+.card .em{width:58px;height:74px;background:#060608;color:var(--act);display:grid;place-items:center}.card .em svg{width:100%;height:100%}
+.sealed{--face:#0d0c0d;color:var(--mut)}.sealed .rd{pointer-events:none;margin:4px 0}
+/* ---- boot, overlay, toast ---- */
+#boot{position:fixed;inset:0;z-index:50;background:#060607;display:grid;place-items:center;padding:24px}
+#boot>div{width:min(620px,100%)}#boot svg{width:96px;height:96px;color:var(--ac);margin-bottom:22px}
+#boot pre{margin:0 0 20px;font:14px/1.75 var(--m);height:200px;white-space:pre-wrap;overflow:hidden}
+#pb{height:8px;background:#1c1a16;margin-bottom:20px}#pb i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+#scan{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(#0000 0 2px,#00000038 2px 4px)}
+#toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;margin:0;border:0;color:var(--ink);background:#1c0d0a;border-left:4px solid var(--bad);padding:12px 18px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);inset-block-start:auto;inset-inline-end:auto}
+:root[data-mode=ares] .vh h1,:root[data-mode=ares] #brand b{animation:gl 7s steps(1) infinite}
+@keyframes gl{0%,93%,100%{text-shadow:none;transform:none}94%{text-shadow:3px 0 #ffb000,-3px 0 #c0392b;transform:translateX(2px)}96%{text-shadow:-4px 0 #ffb000,2px 0 #c0392b;transform:translateX(-2px) skewX(-6deg)}98%{text-shadow:2px 0 #c0392b;transform:none}}
+@media(max-width:1000px){#brand small{display:none}.tg span{display:none}.two,#cols,#shipd{grid-template-columns:minmax(0,1fr)}#strip .hd{grid-template-columns:minmax(0,1fr)}#pyr{max-height:none}}
+@media(max-width:700px){
+ #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+ #top{flex-wrap:wrap;gap:8px;padding:8px 12px}#brand svg{width:30px;height:30px}#brand b{font-size:13px}#brand{gap:8px}
+ #clr{order:9;width:100%}#book{flex:1;width:auto;font-size:16px}
+ #nav{order:3;flex-direction:row;border:0;border-top:1px solid var(--ln);padding:0;gap:0}
+ #nav button{flex:1;border-left:0;border-top:3px solid transparent;padding:8px 0;font-size:13px}#nav svg{width:24px;height:24px}
+ .tg{padding:0 8px}.dh,#dotd{grid-template-columns:92px minmax(0,1fr);gap:14px}#modal>div{padding:18px}
+ #line{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}#line::before{display:none}#line svg{height:92px}
+ #spec{padding:16px}#spec .sg{grid-template-columns:96px minmax(0,1fr)}#spec .sg svg{width:96px;height:96px}
+ .kv>div{grid-template-columns:96px minmax(0,1fr)}#grid{grid-template-columns:minmax(0,1fr)}#map{height:560px}#strip,#dock{padding:14px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="brand"></div>
+    <div id="clr" class="pl"><label for="book">Clearance<br>level</label><select id="book"></select></div>
+    <button id="mode" class="tg pl"></button><button id="crt" class="tg pl" aria-label="Scanlines"></button><button id="mute" class="tg pl" aria-label="Sound"></button>
+  </header>
+  <nav id="nav" aria-label="Modules"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="slide" aria-label="World dossier"><div id="slideb"></div></dialog>
+<dialog id="modal" class="cut" aria-label="Dossier"><div id="modalb" class="cut"></div></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<div id="boot"><div><div id="bs"></div><pre id="bl"></pre><div id="pb"><i></i></div><button class="btn pl">Skip boot</button></div></div>
+<div id="scan"></div>
+<script>
+{
+/* =====================================================================
+   LORE DATA
+   Every fact that could spoil a reader carries a book number `b` (1-6):
+   the book by whose END the fact is known.
+     notes:  [[b, text], ...]            shown when b <= clearance
+     status: [[b, text, kind], ...]      latest entry with b <= clearance wins
+     links:  [[b, "type:id"], ...]       tag chips
+     ctl:    [[b, faction, holder], ...] latest entry wins
+   `est:1` marks a figure as // ESTIMATED INTEL
+   ===================================================================== */
+const BOOKS=['Red Rising','Golden Son','Morning Star','Iron Gold','Dark Age','Light Bringer'];
+
+const FACTIONS={
+  society:{name:'The Society',code:'SOC',c:'#d4af37',b:1},
+  rising:{name:'The Rising',code:'RIS',c:'#e2543f',b:3},
+  contested:{name:'Contested',code:'CON',c:'#b9b3a4',b:3},
+  rim:{name:'Rim Dominion',code:'RIM',c:'#a48be6',b:3},
+  republic:{name:'Solar Republic',code:'REP',c:'#5fb8dc',b:3},
+  remnant:{name:'Society Remnant',code:'REM',c:'#e08f2c',b:4},
+  vox:{name:'Lunese Vox',code:'VOX',c:'#f07ba0',b:5}
+};
+
+const SITREP=[
+  ['The Society holds every world','Seven centuries of rule stand unbroken. House Augustus governs Mars from Agea, and beneath the crust the Reds still dig, believing they are pioneers. One of them has just won the Institute.'],
+  ['Mars burned, and the Society kept it','An Iron Rain took Mars from the Bellona. Then the Triumph at Agea became a slaughter. Nero au Augustus is dead, the Reaper is in a box, and Octavia au Lune still sits the Morning Throne.'],
+  ['The Morning Throne has fallen','The Sovereign is dead on Luna and a Republic is declared over her capital. The Rim has bought its independence. Everywhere else, the war is only starting.'],
+  ['Ten years on, the Republic is winning and tired','Mercury falls in an Iron Rain the Senate never approved. The Society Remnant is pinned to Venus. In the Rim, a hidden recording has put the Moon Lords back on a war footing.'],
+  ['The Republic loses its capital and its army','Luna is taken from within on the Day of Red Doves. The Free Legions are broken on Mercury. The Rim sails with the Remnant, and a new Obsidian king has made himself known on Mars.'],
+  ['Mars stands alone, but not unallied','Phobos is surrendered and Mars is besieged. Far out at Ilium, Darrow, Diomedes, Volga and the Daughters of Athena sign a covenant against the Society while the Garter burns.']
+];
+
+const WORLDS=[
+{id:'mercury',name:'Mercury',orbit:.17,ang:238,r:7,pal:['#d9b48a','#7a5230'],b:1,g:'0.38 g',
+ terrain:'Sun-scoured and terraformed. Deserts, mountain chains and a narrow habitable coast, with day-night weather held in check by engineered storm systems.',
+ cities:[[4,'Tyche','Planetary capital and seat of House Votum'],[4,'Heliopolis','The richest city on Mercury, south of the Hesperides Mountains'],[5,'Waste of Ladon','The great desert crossed by both armies']],
+ houses:[[4,'votum']],
+ ctl:[[1,'society','House Votum, for the Sovereign'],[4,'republic','Free Legions, after the Iron Rain'],[5,'remnant','Retaken in the Long Night'],[6,'remnant','Power base of Lysander au Lune']]},
+{id:'venus',name:'Venus',orbit:.25,ang:318,r:11,pal:['#f0d59a','#a8683a'],b:1,g:'0.90 g',
+ terrain:'Warm seas, island estates and orbital shipyards. A rich, comfortable Core world, and a long loyalist one.',
+ cities:[[4,'Gorgon Isle','Fortress retreat of the Ash Lord'],[4,'Venus Dockyards','Principal warship yards of the Core during the Solar War']],
+ houses:[[4,'carthii'],[4,'saud']],
+ ctl:[[1,'society','Core Houses, for the Sovereign'],[4,'remnant','Last stronghold of the Ash Lord'],[5,'remnant','Atalantia au Grimmus and her allies'],[6,'remnant','Remnant, with the Dockyards fought over from within']]},
+{id:'earth',name:'Earth',orbit:.37,ang:130,r:12,pal:['#7db7d8','#26536b'],b:1,g:'1.00 g',
+ terrain:'The cradle, conquered by its own colony. Its Golds rule from old cities, and its deep ocean hides the prison Deepgrave.',
+ cities:[[4,'Deepgrave','Submerged maximum-security prison']],
+ houses:[],
+ ctl:[[1,'society','The Society, since the Conquering'],[3,'contested','Society garrisons, with the Rising on Luna above'],[4,'republic','Solar Republic'],[5,'contested','Exposed by the loss of Luna'],[6,'remnant','Recaptured with Rim help']]},
+{id:'luna',name:'Luna',parent:'earth',ma:195,md:32,r:5,pal:['#e6e2d6','#8d897c'],b:1,g:'0.17 g',
+ terrain:'Seat of empire. A moon-wide city of towers built tall by low gravity, layered from the Citadel down to the lightless undercity.',
+ cities:[[2,'Hyperion','Capital city, site of the Citadel of Light'],[4,'Lost City','The undercity, run by the Syndicate']],
+ houses:[[1,'lune'],[2,'grimmus']],
+ ctl:[[1,'society','Sovereign Octavia au Lune'],[3,'republic','Republic declared by Virginia au Augustus'],[4,'republic','Capital of the Solar Republic'],[5,'vox','Seized on the Day of Red Doves'],[6,'vox','Hyperion under the Lunese Vox']]},
+{id:'mars',name:'Mars',orbit:.5,ang:22,r:13,pal:['#d9663f','#6e2413'],b:1,g:'0.38 g',
+ terrain:'Terraformed for centuries while its miners were told otherwise. Highland, taiga, the Thermic Sea and the great gash of Valles Marineris. Frozen poles, where the Obsidian tribes live.',
+ cities:[[1,'Agea','Capital, seat of House Augustus, set in Valles Marineris'],[1,'Lykos','Helium-3 mine in the southern highlands and birthplace of Darrow'],[1,'The Institute','Proving ground of the Golds'],[2,'Olympia','Ancestral city of House Bellona'],[4,'Thessalonica','City on the Thermic Sea, ancestral home of House Valii-Rath']],
+ houses:[[1,'augustus'],[1,'bellona'],[2,'barca'],[2,'telemanus'],[2,'julii'],[4,'rath']],
+ ctl:[[1,'society','ArchGovernor Nero au Augustus'],[2,'society','Held for the Sovereign after the Triumph'],[3,'contested','The Rising against the Jackal’s garrisons'],[4,'republic','Solar Republic, with Red Hand insurgency'],[5,'republic','Republic, with Cimmeria torn open by civil war among the Obsidians'],[6,'republic','Virginia’s last bastion, under siege']]},
+{id:'phobos',name:'Phobos',parent:'mars',ma:-50,md:34,r:4,pal:['#b39a86','#57463b'],b:1,g:'< 0.001 g natural',
+ terrain:'A gutted moon turned harbour. Docks, commercial towers and warrens of workers who never touch Mars.',
+ cities:[[3,'The Hollows','Worker warrens in the body of the moon'],[6,'Phobos Dockyards','Placed under Apollonius after the surrender']],
+ houses:[],
+ ctl:[[1,'society','House Augustus and its trade partners'],[3,'rising','Taken in a workers’ uprising'],[4,'republic','Solar Republic'],[6,'remnant','Surrendered to Lysander au Lune']]},
+{id:'belt',name:'Asteroid Belt',orbit:.63,ang:262,r:0,pal:['#8b8375','#4c463c'],b:1,g:'0.03 g at Ceres',
+ terrain:'The seam between Core and Rim. Refuelling stations, pirates, salvage and a great deal of dark.',
+ cities:[[4,'Ceres','Largest body in the belt and a fleet waypoint']],
+ houses:[],
+ ctl:[[1,'society','Nominal Society patrols'],[4,'contested','Republic outposts and contested lanes'],[6,'republic','Outposts governed from Agea']]},
+{id:'ilium',name:'Jupiter',orbit:.8,ang:155,r:23,pal:['#e4bd8c','#8a5230'],b:1,g:'2.53 g at cloud tops',
+ terrain:'Gas giant at the heart of the Rim. “Ilium” is not a single city. It is what the Moon Lords call Jupiter and its settled moons together.',
+ cities:[[3,'Ilium','The Jovian moons as one realm'],[6,'Kalyke orbit','Outer moon where the Rim fleet was ambushed']],
+ houses:[[2,'raa']],
+ ctl:[[1,'society','Moon Lords, under the Sovereign'],[3,'rim','Rim Dominion of Romulus au Raa'],[4,'rim','Dido au Raa and Helios au Lux'],[5,'rim','Rim Dominion, in league with the Remnant'],[6,'rim','Diomedes au Raa, bound by covenant to Darrow and Volga']]},
+{id:'io',name:'Io',parent:'ilium',ma:200,md:40,r:5,pal:['#ecd66a','#a0722a'],b:1,g:'0.18 g',
+ terrain:'Sulphur plains, volcanoes and Jupiter’s radiation. Unforgiving outside its shields, and beloved by the austere Golds who live there.',
+ cities:[[4,'Sungrave','Seat of House Raa'],[6,'Demeter’s Garter','Farmland that feeds the Rim']],
+ houses:[[2,'raa']],
+ ctl:[[1,'society','House Raa, for the Sovereign'],[3,'rim','Romulus au Raa'],[4,'rim','Dido au Raa, by coup'],[5,'rim','House Raa'],[6,'rim','House Raa, with Sungrave sacked and the Garter burned']]},
+{id:'europa',name:'Europa',parent:'ilium',ma:262,md:52,r:5,pal:['#cfe0e6','#5c7f92'],b:1,g:'0.13 g',
+ terrain:'An ocean moon of storm swells and scattered island holdings. Its leviathans were bred for sport and grew past it.',
+ cities:[[2,'Arcos holdfast','Island retreat of Lorn au Arcos']],
+ houses:[[2,'arcos']],
+ ctl:[[1,'society','Moon Lords'],[3,'rim','Rim Dominion'],[6,'rim','Rim Dominion, recovering from invasion']]},
+{id:'ganymede',name:'Ganymede',parent:'ilium',ma:20,md:46,r:6,pal:['#b7a894','#5d5244'],b:1,g:'0.15 g',
+ terrain:'Ice, forests under glass and, for centuries, the finest shipyards outside the Core.',
+ cities:[[2,'Dockyards of Ganymede','Birthplace of the largest warships in the system']],
+ houses:[],
+ ctl:[[1,'society','Moon Lords'],[3,'rim','Rim Dominion, its Dockyards destroyed'],[6,'rim','Rim Dominion, recovering from invasion']]},
+{id:'callisto',name:'Callisto',parent:'ilium',ma:128,md:62,r:5,pal:['#8f8578','#3f3932'],b:1,g:'0.13 g',
+ terrain:'The outermost of the great four. Old ice, old craters and the lightest radiation, which makes it a natural garrison.',
+ cities:[],houses:[],
+ ctl:[[1,'society','Moon Lords'],[3,'rim','Rim Dominion'],[6,'rim','Rim Dominion, recovering from invasion']]},
+{id:'titan',name:'Titan',parent:'saturn',ma:30,md:48,r:6,pal:['#e0a850','#8a5a1e'],b:1,g:'0.14 g',
+ terrain:'Orange haze over methane seas. Capital moon of the Saturnine holdings.',
+ cities:[],houses:[],
+ ctl:[[1,'society','Saturnine Moon Lords'],[3,'rim','Rim Dominion']]},
+{id:'rhea',name:'Rhea',parent:'saturn',ma:205,md:44,r:4,pal:['#6d6862','#2e2a27'],b:2,g:'0.03 g',
+ terrain:'A dead moon. It was burned with atomics to end the first Moon Lord rebellion, and it is left visible as a lesson.',
+ cities:[],houses:[],
+ ctl:[[1,'society','Uninhabited since the Burning'],[3,'rim','Rim Dominion, kept as a memorial']]}
+];
+const SATURN={id:'saturn',orbit:.985,ang:312,r:17,pal:['#e8d3a0','#94763f']};
+
+/* ---------- THE FOURTEEN COLORS ---------- */
+const COLORS=[
+{id:'gold',name:'Gold',hex:'#d4af37',tier:'High',code:'au',ht:'Around 2.0 m and up',ti:'Rulers',
+ phys:'Golden hair and eyes. Bone roughly five times as dense as an unmodified human’s, with matching strength, speed and tolerance for pain.',
+ role:'Governors, generals and executioners. The best survive the Institute and become Peerless Scarred. The rest are Pixies, or worse, Bronzies.',
+ sig:'A winged circle with a point at its centre, as the first book describes it.'},
+{id:'silver',name:'Silver',hex:'#c3cad2',tier:'High',code:'ag',ht:'1.75 – 1.85 m',ti:'Financiers',
+ phys:'Silver hair and eyes, with minds selected for number and appetite.',
+ role:'Bankers, industrialists and traders. They count the empire’s money and quietly keep some.',
+ sig:'The alchemist’s crescent over a struck coin.'},
+{id:'white',name:'White',hex:'#f1eee4',tier:'High',code:null,ht:'1.70 – 1.80 m',ti:'Priests and arbiters',
+ phys:'Pale to translucence, often milk-eyed, and unnervingly calm.',
+ role:'Ritual, justice and testimony. They officiate oaths and executions with the same voice.',
+ sig:'A level balance beneath an open halo.'},
+{id:'copper',name:'Copper',hex:'#c47a4a',tier:'High',code:'cu',ht:'1.70 – 1.80 m',ti:'Administrators',
+ phys:'Coppery hair and eyes, a strong memory and stronger patience.',
+ role:'Lawyers, clerks and magistrates. Nothing in the Society happens without a Copper to file it.',
+ sig:'The old sign for copper, ruled like a ledger.'},
+{id:'blue',name:'Blue',hex:'#4f9ce0',tier:'Mid',code:'xe',ht:'1.80 – 1.95 m',ti:'Pilots and navigators',
+ phys:'Slender and pale, with bald heads and digital tattoos common. Raised in sects and able to sync their minds with a ship.',
+ role:'They fly everything. Raised in isolation, they often find ships easier to talk to than people.',
+ sig:'A rising vector through crossed orbits.'},
+{id:'yellow',name:'Yellow',hex:'#e9d24a',tier:'Mid',code:null,ht:'1.70 – 1.80 m',ti:'Doctors and researchers',
+ phys:'Yellow hair and eyes, steady hands.',
+ role:'Medicine, psychology and the natural sciences.',
+ sig:'A serpent on a staff.'},
+{id:'green',name:'Green',hex:'#4fae6a',tier:'Mid',code:'si',ht:'1.65 – 1.80 m',ti:'Technicians and programmers',
+ phys:'Green eyes and hair, frequently laced with implants.',
+ role:'They build and break the systems that hold the hierarchy up, which makes them watched.',
+ sig:'A six-sided cell with live traces.'},
+{id:'violet',name:'Violet',hex:'#9a6be0',tier:'Mid',code:null,ht:'1.70 – 1.85 m',ti:'Artists and Carvers',
+ phys:'Long-fingered and violet-eyed. Carvers often remake themselves first.',
+ role:'Musicians, designers and flesh-sculptors. A great Carver can remake one Color into another.',
+ sig:'Three arrows thrown outward from a central circle.'},
+{id:'orange',name:'Orange',hex:'#e8842e',tier:'Mid',code:null,ht:'1.70 – 1.80 m',ti:'Engineers and mechanics',
+ phys:'Orange hair and eyes, broad calloused hands.',
+ role:'They keep engines, stations and cities running, and are noticed only when one stops.',
+ sig:'A toothed wheel around a bolt.'},
+{id:'gray',name:'Gray',hex:'#8d949b',tier:'Mid',code:'ti',ht:'1.75 – 1.90 m',ti:'Soldiers and police',
+ phys:'Disciplined, durable and quick. The most ordinary-looking of the war Colors, by design.',
+ role:'Line infantry, garrisons and lurcher squads. The Society’s boot, and often the neck.',
+ sig:'A shield under two chevrons.'},
+{id:'brown',name:'Brown',hex:'#8a6242',tier:'Low',code:null,ht:'1.65 – 1.75 m',ti:'Servants',
+ phys:'Brown hair and eyes, bred for stamina and an even temper.',
+ role:'Cooks, cleaners and house staff. Present in every room that matters.',
+ sig:'A covered hearth.'},
+{id:'obsidian',name:'Obsidian',hex:'#5d6470',tier:'Low',code:null,ht:'2.1 – 2.5 m',ti:'War slaves',
+ phys:'Immense, white-haired and black-eyed, with thick skin made for cold. The Stained are the most lethal of them.',
+ role:'Raised in polar tribes to worship Golds as gods, then harvested as shock troops.',
+ sig:'Crossed axes over a downturned blade.'},
+{id:'pink',name:'Pink',hex:'#ef8fb4',tier:'Low',code:null,ht:'1.65 – 1.80 m',ti:'Pleasure slaves',
+ phys:'Made to a standard of beauty and trained through pain to please.',
+ role:'Companions, courtesans and valets. Overlooked by the powerful, and so excellent spies.',
+ sig:'Folded wings around a single drop.'},
+{id:'red',name:'Red',hex:'#c0392b',tier:'Low',code:'O’ / of',ht:'1.55 – 1.70 m',ti:'Laborers',
+ phys:'Rust-red hair and eyes. Compact and quick-handed, built for tunnels, heat and radiation.',
+ role:'HighReds labor on the surface. LowReds mine helium-3 below it, and are told they are making Mars habitable.',
+ sig:'The sign of Mars and of iron, driven downward.'}
+];
+/* Color notables that have no full dossier: [colorId, book, name, note] */
+const MINOR=[
+ ['copper',1,'Timony cu Podginus','Mine magistrate of Lykos'],
+ ['gray',1,'Ugly Dan','Garrison Gray at Lykos'],
+ ['yellow',3,'Virany','Physician to the Rising'],
+ ['green',4,'Cyra si Lamensis','Slicer in Ephraim’s crew'],
+ ['white',4,'Xenophon','Logos and adviser to Sefi'],
+ ['copper',4,'Publius cu Caraval','Senator of the Republic'],
+ ['orange',5,'Glirastes','Master Maker of Heliopolis']
+];
+
+/* ---------- CHARACTERS ---------- */
+const CHARS=[
+{id:'darrow',name:'Darrow of Lykos',b:1,color:'red',home:'mars',alias:[[1,'The Reaper'],[2,'Darrow au Andromedus']],
+ role:[[1,'Helldiver, carved into Gold for the Sons of Ares'],[2,'Lancer and warlord of House Augustus'],[3,'Leader of the Rising'],[4,'ArchImperator of the Republic, turned outlaw'],[5,'Commander of the stranded Free Legions'],[6,'Reaper of Mars, party to the Ilium covenant']],
+ status:[[1,'Alive, embedded among the Golds','ok'],[2,'Captured, identity exposed','bad'],[3,'Alive','ok'],[4,'Alive, wanted by his own Senate','ok'],[5,'Alive, escaped Mercury','ok'],[6,'Alive','ok']],
+ notes:[[1,'Red miner of Lykos. After his wife Eo is hanged for a song, the Sons of Ares show him the surface of Mars, and the lie he was living under.'],[1,'Remade by the Carver Mickey, he enters the Institute as a Gold, wins it for House Mars and accepts the patronage of Nero au Augustus.'],[2,'Leads the Iron Rain that takes Mars. Roque learns what he is and betrays him at his own Triumph.'],[3,'Survives nearly a year in the Jackal’s dark. Breaks the Sword Armada at Ilium and kills the Sovereign on Luna.'],[4,'Launches an Iron Rain on Mercury against the Senate’s will, then flees arrest and helps kill the Ash Lord on Venus.'],[5,'Loses Orion, Alexandar and Heliopolis. Cassius pulls him out of the wreck of his army.'],[6,'Develops the Breath of Stone, breaks Volsung Fá in single combat and signs a covenant with the Rim.']],
+ links:[[1,'house:augustus'],[2,'style:willow'],[4,'battle:mercury-rain'],[6,'style:stone'],[2,'ship:dreadnought'],[3,'ship:moonbreaker']]},
+{id:'sevro',name:'Sevro',names:[[2,'Sevro au Barca']],b:1,color:'gold',home:'mars',alias:[[1,'Goblin'],[3,'Ares']],
+ role:[[1,'Leader of the Howlers'],[2,'Son of Ares, by blood as well as oath'],[3,'Successor to the mantle of Ares'],[4,'Imperator and father of three daughters'],[5,'Hunter of the Syndicate']],
+ status:[[1,'Alive','ok'],[5,'Taken captive on Luna','bad'],[6,'Alive, freed and back with the Howlers','ok']],
+ notes:[[1,'Small, foul-mouthed and expected to die on the first night. Instead he skins a wolf and founds the Howlers.'],[2,'Son of Fitchner au Barca, and half Red through his mother.'],[3,'Leads the Rising while Darrow is lost. Swallows haemanthus oil to fake his own death and get inside the Sovereign’s bunker.'],[4,'Leaves Darrow after Venus. His daughter Electra has been taken, and the war can wait.'],[6,'Auctioned by the Syndicate to Apollonius, he breaks loose inside the Venus Dockyards and ends up rescuing his rescuers. When he does, he fires the shot that forces the Volk to allow Darrow’s duel with Fá.']],
+ links:[[2,'house:barca'],[2,'char:fitchner'],[4,'char:victra']]},
+{id:'virginia',name:'Virginia au Augustus',b:1,color:'gold',home:'mars',alias:[[1,'Mustang'],[4,'The Lionheart']],
+ role:[[1,'Leader of House Minerva at the Institute and daughter of the ArchGovernor'],[2,'Daughter of Mars, playing both courts'],[3,'Sovereign of the new Republic'],[5,'Sovereign in exile'],[6,'Defender of Mars']],
+ status:[[1,'Alive','ok'],[5,'Alive, evacuated to Mars','ok']],
+ notes:[[1,'Meets Darrow at the Institute as an enemy, saves his life in the snow and turns out to be the Jackal’s twin.'],[2,'Drops Agea’s shields during the Rain. Leaves Darrow in the mines of Lykos when he shows her the truth.'],[3,'Returns with a fleet and a son, Pax. Presents Octavia’s head to the Senate and is confirmed Sovereign.'],[5,'Nearly loses her head on the Day of Red Doves. Rebuilds the government from Agea.'],[6,'Trades Phobos to Lysander for a clean evacuation and an exchange of prisoners.']],
+ links:[[1,'house:augustus'],[1,'char:jackal'],[1,'char:darrow'],[5,'battle:doves']]},
+{id:'cassius',name:'Cassius au Bellona',b:1,color:'gold',home:'mars',alias:[[2,'The Morning Knight']],
+ role:[[1,'Prized son of House Bellona'],[2,'Olympic Knight, enemy of the Reaper'],[3,'Oathbreaker to the Sovereign'],[4,'Wandering guardian of Lysander'],[5,'Rescuer of the man he once tried to kill'],[6,'Knight of the free worlds']],
+ status:[[1,'Alive','ok'],[4,'Reported dead on Io','bad'],[5,'Alive, the report was false','ok'],[6,'Deceased, shot by Lysander over Io','dead']],
+ notes:[[1,'Darrow’s closest friend at the Institute, until he learns who killed his brother Julian in the Passage.'],[2,'Loses his sword arm to Darrow at the Gala on Luna. Most of his family dies in the war for Mars.'],[3,'Turns on Octavia in her own bunker. Leaves with her grandson rather than see another child killed.'],[4,'Raises Lysander among asteroid salvagers. Fights a string of duels against House Raa.'],[5,'Diomedes had lied about his death and hidden him on Europa.'],[6,'Rushes Lysander to keep the bioweapon Eidmi out of his hands. The boy he raised shoots him. Pytha carries his body away.']],
+ links:[[1,'house:bellona'],[3,'char:lysander'],[1,'char:darrow'],[4,'char:diomedes']]},
+{id:'jackal',name:'Adrius au Augustus',b:1,color:'gold',home:'mars',alias:[[1,'The Jackal']],
+ role:[[1,'Disowned heir of House Augustus'],[2,'Media magnate, kingmaker, patricide'],[3,'ArchGovernor of Mars'],[5,'Hanged traitor, copied in flesh']],
+ status:[[1,'Alive, less one hand','ok'],[3,'Executed by hanging on Luna','dead'],[5,'Original executed. A clone rules from the shadows','warn']],
+ notes:[[1,'Survived the mine collapse at the Institute by eating his House. Cut off his own hand rather than yield.'],[2,'Allies with Darrow, then shoots his own father at the Triumph.'],[3,'Sets hidden atomics off on Luna to bargain for the throne. Darrow pulls his feet when he hangs.'],[5,'Lilath au Faran raised a cloned child in his image. Virginia calls it the Abomination.']],
+ links:[[1,'house:augustus'],[1,'char:virginia'],[2,'battle:triumph']]},
+{id:'eo',name:'Eo of Lykos',b:1,color:'red',home:'mars',alias:[[1,'Persephone']],
+ role:[[1,'Weaver of Lambda clan, martyr of the Rising']],
+ status:[[1,'Executed by hanging in Lykos','dead']],
+ notes:[[1,'Sixteen, married to Darrow, and sure that living for less than everything is not living. She sings the forbidden song before Nero au Augustus and dies for it.'],[1,'Her last word to Darrow is a charge: break the chains.']],
+ links:[[1,'char:darrow'],[1,'char:nero']]},
+{id:'nero',name:'Nero au Augustus',b:1,color:'gold',home:'mars',alias:[],
+ role:[[1,'ArchGovernor of Mars'],[2,'Claimant to a throne of his own']],
+ status:[[1,'Alive','ok'],[2,'Deceased, shot by his son at the Triumph','dead']],
+ notes:[[1,'Orders the hanging of Eo, and years later offers her widower his patronage without knowing it.'],[2,'Rebels against the Sovereign and wins Mars by Darrow’s Rain. He is dead within days of the victory parade.']],
+ links:[[1,'house:augustus'],[1,'char:eo'],[2,'battle:lions-rain']]},
+{id:'dancer',name:'Dancer O’Faran',names:[],b:1,color:'red',home:'mars',alias:[],
+ role:[[1,'Handler for the Sons of Ares'],[3,'Elder of the Rising'],[4,'Senator, leader of the Vox Populi']],
+ status:[[1,'Alive','ok'],[5,'Deceased, poisoned on the Senate floor','dead']],
+ notes:[[1,'Recruits Darrow, shows him the surface and sends him to be carved.'],[4,'Breaks with Darrow over the endless war and leads the Senate against him.'],[5,'Rises to speak for Virginia’s proposal and collapses with poison in his blood. His death is the signal for the coup.']],
+ links:[[1,'char:darrow'],[5,'battle:doves']]},
+{id:'mickey',name:'Mickey',b:1,color:'violet',home:'mars',alias:[[1,'The Carver']],
+ role:[[1,'Black-market Carver of Yorkton'],[3,'Carver to the Rising']],
+ status:[[1,'Alive','ok']],
+ notes:[[1,'Takes a Red apart and builds a Gold from the pieces. Considers it his masterpiece and is a little in love with it.'],[3,'Restores Darrow’s body after the Jackal’s captivity.']],
+ links:[[1,'char:darrow']]},
+{id:'matteo',name:'Matteo',b:1,color:'pink',home:'mars',alias:[],
+ role:[[1,'Tutor in the manners of Gold'],[3,'Consort of Quicksilver']],
+ status:[[1,'Alive','ok']],
+ notes:[[1,'Teaches Darrow to dance, dine, speak and lie like an Aureate.'],[3,'Found again on Phobos, living at Quicksilver’s side.']],
+ links:[[1,'char:darrow'],[3,'char:quicksilver']]},
+{id:'roque',name:'Roque au Fabii',b:1,color:'gold',home:'mars',alias:[[1,'The Poet'],[3,'Poet of Deimos']],
+ role:[[1,'Friend and conscience of House Mars'],[2,'Betrayer of the Reaper'],[3,'Imperator of the Sword Armada']],
+ status:[[1,'Alive','ok'],[3,'Deceased by his own hand aboard his flagship','dead']],
+ notes:[[1,'Quiet, bookish and loyal. The one who mourns properly.'],[2,'Loses Quinn and learns Darrow’s secret. Hands him over with the words of an old friend.'],[3,'A better fleet commander than Darrow. Takes his own life on the bridge of the Colossus rather than live in defeat.']],
+ links:[[2,'battle:triumph'],[3,'battle:ilium'],[3,'ship:moonbreaker']]},
+{id:'paxt',name:'Pax au Telemanus',b:1,color:'gold',home:'mars',alias:[],
+ role:[[1,'Giant of House Minerva, Darrow’s sworn man']],
+ status:[[1,'Deceased, killed at the Institute','dead']],
+ notes:[[1,'Shouts his own name into battle and laughs as easily as he fights. Dies shielding Darrow from the Jackal’s killers.'],[2,'Darrow names his first great prize after him.'],[4,'So is Darrow and Virginia’s son.']],
+ links:[[2,'house:telemanus'],[2,'ship:dreadnought']]},
+{id:'fitchner',name:'Fitchner',names:[[2,'Fitchner au Barca']],b:1,color:'gold',home:'mars',alias:[[1,'Proctor Mars'],[2,'The Rage Knight'],[2,'Ares']],
+ role:[[1,'Slouching Proctor of House Mars'],[2,'Founder of the Sons of Ares']],
+ status:[[1,'Alive','ok'],[2,'Deceased, his head delivered at the Triumph','dead']],
+ notes:[[1,'Chews gum, sells favors and plainly likes Darrow more than he should.'],[2,'He is Ares. He loved a Red woman named Bryn, and the Society killed her for it. Sevro is their son.'],[2,'Breaks cover to pull Darrow out of the battle for Agea. Harmony’s intelligence leads the Jackal to him.']],
+ links:[[2,'house:barca'],[1,'char:sevro'],[2,'battle:triumph']]},
+{id:'antonia',name:'Antonia au Severus-Julii',b:1,color:'gold',home:'mars',alias:[],
+ role:[[1,'Schemer of House Mars'],[2,'Agent of the Jackal']],
+ status:[[1,'Alive','ok'],[3,'Executed for desertion on Luna','dead']],
+ notes:[[1,'Kills Lea at the Institute to draw Darrow out.'],[2,'Shoots her half-sister Victra in the back at the Triumph.'],[3,'Commands a Julii fleet for the Sovereign and runs from Ilium when the line breaks. The Sovereign’s court executes her for it.']],
+ links:[[2,'house:julii'],[2,'char:victra']]},
+{id:'tactus',name:'Tactus au Rath',b:1,color:'gold',home:'mars',alias:[],
+ role:[[1,'Brilliant, cruel blade of Darrow’s army'],[2,'Lancer of House Augustus']],
+ status:[[1,'Alive','ok'],[2,'Deceased, killed by Lorn au Arcos','dead']],
+ notes:[[1,'Whipped for attacking a girl, he watches Darrow take the same lashes and follows him afterwards.'],[2,'Abducts Lysander to buy his way out, repents, and is cut down before forgiveness can stick.']],
+ links:[[4,'house:rath'],[2,'char:lorn'],[4,'char:apollonius']]},
+{id:'lorn',name:'Lorn au Arcos',b:2,color:'gold',home:'europa',alias:[[2,'The Stoneside']],
+ role:[[2,'Former Rage Knight, greatest razor of his age']],
+ status:[[2,'Deceased, murdered at the Triumph','dead']],
+ notes:[[2,'Created the Willow Way, swore off students after Aja, then taught Darrow in secret.'],[2,'Dragged out of retirement on Europa for one more war. It kills him at a feast table.']],
+ links:[[2,'house:arcos'],[2,'style:willow'],[2,'battle:triumph'],[2,'char:aja']]},
+{id:'octavia',name:'Octavia au Lune',b:1,color:'gold',home:'luna',alias:[],
+ role:[[1,'Sovereign of the Society']],
+ status:[[1,'Alive, reigning','ok'],[3,'Deceased, killed by Darrow in her bunker','dead']],
+ notes:[[1,'Took the Morning Throne from her own father. Rules through patience and three terrible daughters-in-arms, the Furies.'],[2,'Plays the Houses of Mars against each other and loses control of the game.'],[3,'Dies on Luna watching her city burn from bombs she did not know were there.']],
+ links:[[1,'house:lune'],[2,'char:aja'],[2,'char:lysander'],[3,'battle:fall-luna']]},
+{id:'aja',name:'Aja au Grimmus',b:2,color:'gold',home:'luna',alias:[[2,'The Protean Knight']],
+ role:[[2,'Olympic Knight and bodyguard to the Sovereign']],
+ status:[[2,'Alive','ok'],[3,'Deceased, killed on Luna','dead']],
+ notes:[[2,'The only student Lorn ever took openly, and his finest. Mortally wounds Quinn on Luna.'],[3,'Kills Ragnar on the ice of Mars. It takes Darrow, Virginia, Sevro and Cassius together to bring her down.'],[4,'Mother of Ajax.']],
+ links:[[2,'house:grimmus'],[2,'style:willow'],[3,'char:ragnar']]},
+{id:'victra',name:'Victra au Julii',names:[[4,'Victra au Barca']],b:2,color:'gold',home:'mars',alias:[],
+ role:[[2,'Heir to a trade empire and friend by choice'],[3,'Warlord of the Rising'],[4,'Magnate, mother, hawk']],
+ status:[[2,'Gravely wounded at the Triumph','warn'],[3,'Alive','ok']],
+ notes:[[2,'Tells Darrow that she is not her mother and means it. Antonia shoots her for it.'],[3,'Learns to walk again and turns the Julii fleet.'],[4,'Married to Sevro. Mother of Electra, who is abducted beside young Pax.'],[5,'Her newborn son Ulysses is murdered by the Red Hand.'],[6,'With Thraxa au Telemanus, kills Ajax au Grimmus during the siege of Phobos.']],
+ links:[[2,'house:julii'],[4,'house:barca'],[4,'char:sevro'],[6,'battle:phobos-siege']]},
+{id:'ragnar',name:'Ragnar Volarus',b:2,color:'obsidian',home:'mars',alias:[[3,'Shield of Tinos'],[2,'Prince of the Valkyrie Spires']],
+ role:[[2,'Stained, given his freedom by the Reaper'],[3,'Brother of the Rising']],
+ status:[[2,'Alive','ok'],[3,'Deceased, killed by Aja','dead']],
+ notes:[[2,'Offered as property, he is told the truth and asked to choose. He takes a razor and a cause.'],[3,'Dies on the ice near his home, and in dying shows his people that their gods bleed.'],[4,'Father, unknowing, of Volga.']],
+ links:[[3,'char:sefi'],[2,'battle:lions-rain'],[3,'char:aja'],[5,'char:volga']]},
+{id:'orion',name:'Orion xe Aquarii',b:2,color:'blue',home:'mars',alias:[],
+ role:[[2,'Pilot promoted from the dock to the command chair'],[4,'Imperator of the White Fleet']],
+ status:[[2,'Alive','ok'],[5,'Deceased on Mercury','dead']],
+ notes:[[2,'Loud, unsynced with her sect’s manners, and the best ship-handler in the system. Darrow gives her the Pax.'],[4,'Admiral of the Republic’s greatest fleet.'],[5,'Tortured by the Fear Knight’s men, then wired into the Storm Gods. When the storms run wild, Darrow must trigger the failsafe that kills her.']],
+ links:[[2,'ship:dreadnought'],[3,'ship:moonbreaker'],[5,'battle:ladon']]},
+{id:'kavax',name:'Kavax au Telemanus',b:2,color:'gold',home:'mars',alias:[],
+ role:[[2,'Patriarch of House Telemanus'],[4,'Pillar of the Republic']],
+ status:[[2,'Alive','ok'],[6,'Alive, captured at Phobos and exchanged','ok']],
+ notes:[[2,'Red-bearded, booming, and advised in all things by a fox named Sophocles.'],[3,'Learns what Darrow is and stands with him anyway.'],[6,'Lysander trades him back for Cicero and two Oracles.']],
+ links:[[2,'house:telemanus'],[1,'char:paxt'],[2,'char:daxo']]},
+{id:'daxo',name:'Daxo au Telemanus',b:2,color:'gold',home:'mars',alias:[],
+ role:[[2,'Heir to House Telemanus'],[4,'Senator of the Republic']],
+ status:[[2,'Alive','ok'],[5,'Deceased, beheaded in Hyperion','dead']],
+ notes:[[2,'Bald, tattooed and courtly. The quiet half of a very loud family.'],[5,'Held down before the mob and beheaded by the Syndicate Queen, who then unmasks as Lilath.']],
+ links:[[2,'house:telemanus'],[5,'battle:doves']]},
+{id:'theodora',name:'Theodora',b:2,color:'pink',home:'luna',alias:[],
+ role:[[2,'Steward and confidante to Darrow'],[4,'Spymaster of the Republic']],
+ status:[[2,'Alive','ok'],[5,'Executed by the Vox tribunal','dead']],
+ notes:[[2,'A Pink past the age her makers value, and sharper than anyone in the room assumes.'],[4,'Builds the Republic’s intelligence service from people nobody looks at.'],[5,'Captured in the coup on Luna and put to death on invented charges of treason.']],
+ links:[[2,'char:darrow']]},
+{id:'sefi',name:'Sefi the Quiet',b:3,color:'obsidian',home:'mars',alias:[[4,'Queen of the Obsidians']],
+ role:[[3,'Ragnar’s sister, leader of the Valkyrie'],[4,'Queen of the unified tribes'],[5,'Founder of an Obsidian realm in Cimmeria']],
+ status:[[3,'Alive','ok'],[5,'Deceased, killed by Volsung Fá','dead']],
+ notes:[[3,'Kills her own mother to free her people from false gods. Names the captured Colossus the Morning Star.'],[4,'Pulls her people out of the Republic’s wars.'],[5,'Challenged and slain by Fá, who takes her crown.']],
+ links:[[3,'char:ragnar'],[5,'char:fa'],[3,'ship:moonbreaker'],[5,'battle:eagle-rest']]},
+{id:'quicksilver',name:'Regulus ag Sun',b:3,color:'silver',home:'phobos',alias:[[3,'Quicksilver']],
+ role:[[3,'Richest man alive and co-founder of the Sons of Ares']],
+ status:[[3,'Alive','ok']],
+ notes:[[3,'Bankrolled Fitchner from the start. Darrow storms his tower on Phobos before finding out they are on the same side.'],[4,'Arms the Republic at a reasonable profit.'],[6,'Found hiding beyond the war. He has scrapped his fleet to build a ship that can leave the system.']],
+ links:[[1,'char:matteo'],[3,'battle:phobos-rising'],[1,'char:fitchner']]},
+{id:'holiday',name:'Holiday ti Nakamura',b:3,color:'gray',home:'earth',alias:[],
+ role:[[3,'Legionnaire who breaks the Reaper out'],[4,'Protector of the Sovereign']],
+ status:[[3,'Alive','ok']],
+ notes:[[3,'With her brother Trigg, pulls Darrow out of the Jackal’s fortress at Attica. Trigg does not make it.'],[4,'Commands the Sovereign’s guard.']],
+ links:[[3,'char:darrow'],[4,'char:ephraim']]},
+{id:'romulus',name:'Romulus au Raa',b:3,color:'gold',home:'io',alias:[[3,'Lord of Io']],
+ role:[[3,'Sovereign of the Rim Dominion']],
+ status:[[3,'Alive','ok'],[4,'Deceased, walked to his death on Io','dead']],
+ notes:[[3,'Austere, honorable and willing to trade the Sons of Ares in the Rim for his people’s freedom.'],[4,'Admits he hid the truth about who destroyed the Dockyards. Walks out onto the surface of Io toward the Dragon Tomb and falls short of it.']],
+ links:[[3,'house:raa'],[3,'battle:ilium'],[4,'char:dido']]},
+{id:'lysander',name:'Lysander au Lune',b:2,color:'gold',home:'luna',alias:[[5,'Heir of Silenius']],
+ role:[[2,'Grandson of the Sovereign'],[4,'Exile, reader, reluctant heir'],[5,'Champion of the Remnant'],[6,'Claimant to the Morning Throne']],
+ status:[[2,'Alive','ok']],
+ notes:[[2,'A clever, polite boy who admires the Reaper.'],[3,'Watches his grandmother die. Cassius takes him out of the ruins.'],[4,'Ten years later he gives up the hiding and returns to politics by way of the Rim.'],[5,'Burned at the Ladon, he takes Heliopolis in the Long Night and murders Alexandar au Arcos.'],[6,'Forces the surrender of Phobos. Has Atlas killed, shoots Cassius, and turns his guns on Demeter’s Garter.']],
+ links:[[2,'house:lune'],[3,'char:cassius'],[5,'battle:long-night'],[6,'battle:garter'],[6,'ship:moonbreaker']]},
+{id:'magnus',name:'Magnus au Grimmus',b:2,color:'gold',home:'venus',alias:[[2,'The Ash Lord']],
+ role:[[2,'Imperator who burned Rhea'],[4,'Warlord of the Society Remnant']],
+ status:[[2,'Alive','ok'],[4,'Deceased, burned on Gorgon Isle','dead']],
+ notes:[[2,'Father of the Furies, Aja, Atalantia and Moira. Destroyed a moon to end an argument.'],[4,'Already dying of poison when Darrow finds him. His daughter Atalantia has been commanding in his name.']],
+ links:[[2,'house:grimmus'],[4,'battle:gorgon'],[4,'char:atalantia']]},
+{id:'lyria',name:'Lyria of Lagalos',b:4,color:'red',home:'mars',alias:[],
+ role:[[4,'Refugee turned valet to House Telemanus'],[5,'Unwilling carrier of a stranger’s implant'],[6,'Companion to Volga']],
+ status:[[4,'Alive','ok']],
+ notes:[[4,'Loses most of her family to the Red Hand, then her good name to a kind stranger who was robbing her employers.'],[5,'Survives a crash on Mars with Victra.'],[6,'Follows Volga to Ilium and talks her back from what she has become.']],
+ links:[[2,'house:telemanus'],[4,'char:volga'],[4,'char:ephraim'],[4,'char:victra']]},
+{id:'ephraim',name:'Ephraim ti Horn',b:4,color:'gray',home:'luna',alias:[],
+ role:[[4,'Freelance thief, formerly of the Sons'],[5,'Trainer of Sefi’s scouts']],
+ status:[[4,'Alive','ok'],[5,'Deceased, killed by Volsung Fá','dead']],
+ notes:[[4,'Trigg’s fiancé, ten years into grieving badly. Steals the Sovereign’s son for the Syndicate, then steals him back.'],[5,'Tries to kill Fá with a bomb. It takes Xenophon but not the king.']],
+ links:[[4,'char:volga'],[3,'char:holiday'],[5,'char:fa']]},
+{id:'volga',name:'Volga Fjorgan',b:4,color:'obsidian',home:'luna',alias:[],
+ role:[[4,'Muscle and heart of Ephraim’s crew'],[5,'Lost daughter of Ragnar'],[6,'Heir to the Volk']],
+ status:[[4,'Alive','ok']],
+ notes:[[4,'Lab-bred, gentle and very strong. Would rather have a coffee.'],[5,'Learns that Ragnar was her father, and that Fá is her grandfather.'],[6,'Kills Fá and signs the covenant at Ilium for the Volk.']],
+ links:[[4,'char:ephraim'],[4,'char:lyria'],[5,'char:ragnar'],[5,'char:fa'],[6,'battle:ilium-invasion']]},
+{id:'pytha',name:'Pytha xe Virgus',b:4,color:'blue',home:null,alias:[],
+ role:[[4,'Pilot of the Archimedes'],[5,'Pilot to Lysander'],[6,'Defector']],
+ status:[[4,'Alive','ok']],
+ notes:[[4,'Flies for Cassius and Lysander, and complains about both.'],[6,'Deserts Lysander over Io aboard the Archimedes, with Cassius’s body.']],
+ links:[[4,'char:cassius'],[4,'char:lysander']]},
+{id:'dido',name:'Dido au Raa',b:4,color:'gold',home:'io',alias:[],
+ role:[[4,'Wife of Romulus, and leader of the coup against him'],[5,'Co-ruler of the Rim'],[6,'Fleet commander at Kalyke']],
+ status:[[4,'Alive','ok'],[6,'Deceased in the ambush at Kalyke','dead']],
+ notes:[[4,'Venusian-born. Unveils the evidence that Darrow destroyed the Dockyards of Ganymede and gets her war.'],[6,'Lost with her flagship Dragon Song to a salvo from the Rim’s own Dustmaker.']],
+ links:[[4,'house:raa'],[3,'char:romulus'],[4,'char:diomedes'],[6,'battle:ilium-invasion']]},
+{id:'diomedes',name:'Diomedes au Raa',b:4,color:'gold',home:'io',alias:[[4,'The Storm Knight']],
+ role:[[4,'Eldest son of House Raa, a man of his word'],[6,'Leader of the Rim']],
+ status:[[4,'Alive','ok'],[6,'Alive, after being presumed dead','ok']],
+ notes:[[4,'Fights Cassius on Io and respects him for it.'],[5,'Falsely reports Cassius dead to keep him alive.'],[6,'Returns from his own reported death, swears to help end the hierarchy and brokers the covenant.']],
+ links:[[4,'house:raa'],[4,'char:cassius'],[6,'battle:ilium-invasion']]},
+{id:'seraphina',name:'Seraphina au Raa',b:4,color:'gold',home:'io',alias:[],
+ role:[[4,'Daughter of House Raa and courier of the truth']],
+ status:[[4,'Alive','ok'],[5,'Deceased, killed at the Ladon','dead']],
+ notes:[[4,'Lysander pulls her off a derelict and changes the course of the war.'],[5,'Cut down mid-sentence by a rail slug. No speech, no duel.']],
+ links:[[4,'house:raa'],[4,'char:lysander'],[5,'battle:ladon']]},
+{id:'apollonius',name:'Apollonius au Valii-Rath',b:4,color:'gold',home:'mars',alias:[[4,'The Minotaur']],
+ role:[[4,'Prisoner of Deepgrave, released as a weapon'],[5,'Raider of the Venus Dockyards'],[6,'Master of the Phobos Dockyards']],
+ status:[[4,'Alive','ok']],
+ notes:[[4,'Tactus’s elder brother. Violinist, sadist, and useful against a common enemy.'],[5,'Seizes Saud atomics and storms the Venus Dockyards.'],[6,'Placed over the captured docks of Phobos by Lysander.']],
+ links:[[4,'house:rath'],[1,'char:tactus'],[4,'battle:gorgon']]},
+{id:'atalantia',name:'Atalantia au Grimmus',b:4,color:'gold',home:'venus',alias:[[4,'Last of the Furies']],
+ role:[[4,'True commander of the Remnant'],[5,'Dictator of the Society Remnant']],
+ status:[[4,'Alive','ok']],
+ notes:[[4,'Has been giving the Ash Lord’s orders for years.'],[5,'Destroys the White Fleet and comes for Mercury with the Annihilo.'],[6,'After the death of her nephew Ajax, the last living member of House Grimmus.']],
+ links:[[2,'house:grimmus'],[5,'battle:caliban'],[2,'char:magnus'],[4,'ship:dreadnought']]},
+{id:'atlas',name:'Atlas au Raa',b:5,color:'gold',home:'io',alias:[[5,'The Fear Knight']],
+ role:[[5,'Terror specialist of the Society, commander of the Gorgons'],[6,'Hidden hand behind the invasion of the Rim']],
+ status:[[5,'Alive','ok'],[6,'Deceased, ambushed by Lysander','dead']],
+ notes:[[5,'Brother of Romulus, raised on Luna as a hostage. Impales his captives along the roads of Mercury.'],[6,'Fá was his creature all along. Killed in Hangar 17B when Lysander decides he has a better use for Eidmi.']],
+ links:[[2,'house:raa'],[5,'char:fa'],[5,'battle:ladon'],[6,'char:lysander']]},
+{id:'ajax',name:'Ajax au Grimmus',b:5,color:'gold',home:'luna',alias:[],
+ role:[[5,'Son of Aja, commander of the Iron Leopards']],
+ status:[[5,'Alive','ok'],[6,'Deceased, killed in the siege of Phobos','dead']],
+ notes:[[5,'Lysander’s childhood friend, and jealous enough to leave him for dead in the desert.'],[6,'Killed by Victra and Thraxa.']],
+ links:[[2,'house:grimmus'],[5,'char:lysander'],[2,'char:aja'],[6,'battle:phobos-siege']]},
+{id:'fa',name:'Volsung Fá',b:5,color:'obsidian',home:'mars',alias:[[5,'Vagnar Hefga']],
+ role:[[5,'Conqueror from the Belt, king of the Volk'],[6,'Invader of the Rim']],
+ status:[[5,'Alive','ok'],[6,'Deceased, killed by Volga at Ilium','dead']],
+ notes:[[5,'Father of Ragnar and Sefi, returned from the dark with an army of Ascomanni.'],[6,'Exposed as a servant of the Fear Knight and defeated by Darrow in single combat before Volga ends him.']],
+ links:[[5,'char:atlas'],[3,'char:sefi'],[4,'char:volga'],[5,'battle:eagle-rest'],[6,'battle:ilium-invasion']]},
+{id:'alexandar',name:'Alexandar au Arcos',b:4,color:'gold',home:'europa',alias:[],
+ role:[[4,'Grandson of Lorn and lancer of the Howlers']],
+ status:[[4,'Alive','ok'],[5,'Deceased, murdered by Lysander','dead']],
+ notes:[[4,'Vain and gifted. Learning not to be the first of those.'],[5,'Outruns the Gorgons across the Ladon alone, and is shot in Heliopolis when he will not kneel.']],
+ links:[[2,'house:arcos'],[2,'char:lorn'],[5,'char:lysander'],[5,'battle:long-night']]},
+{id:'aurae',name:'Aurae',b:6,color:'pink',home:'io',alias:[],
+ role:[[6,'Companion aboard the Archimedes, agent of the Daughters of Athena']],
+ status:[[6,'Alive','ok']],
+ notes:[[6,'Hands Darrow a book, The Path to the Vale, and lets it do its work. She serves Athena, who leads the Rim’s hidden rebels.']],
+ links:[[1,'char:darrow'],[1,'char:cassius'],[6,'style:stone']]}
+];
+
+/* ---------- GREAT HOUSES ---------- */
+const HOUSES=[
+{id:'augustus',name:'Augustus',b:1,home:'mars',crest:'lion',em:'Lion',tag:'Rulers of Mars',
+ status:[[1,'Ascendant','ok'],[2,'Patriarch dead, house divided','warn'],[3,'Leads the Republic','ok'],[5,'Ruling in exile from Agea','warn']],
+ notes:[[1,'Proud, wealthy on helium-3, and merciless in the mines that produce it.'],[2,'Breaks with the Sovereign and wins Mars, then loses its head to its own son.'],[3,'Virginia turns the lion from a brand into a banner.']]},
+{id:'bellona',name:'Bellona',b:1,home:'mars',crest:'eagle',em:'Eagle',tag:'Old rivals of Augustus',
+ status:[[1,'Powerful','ok'],[2,'Shattered in the war for Mars','bad'],[3,'Reduced to Cassius','bad'],[6,'Extinct in the male line, by Cassius’s death','dead']],
+ notes:[[1,'Loving to each other and lethal to everyone else. The death of Julian in the Passage starts a blood feud.'],[2,'Granted Mars by the Sovereign, and driven off it by the Lion’s Rain.']]},
+{id:'barca',name:'Barca',b:2,home:'mars',crest:'wolf',em:'Wolf',tag:'A small name with a large secret',
+ status:[[2,'One survivor','warn'],[4,'Thriving','ok'],[5,'In mourning','warn']],
+ notes:[[2,'Fitchner clawed his way up from nothing, then used the height to found the Sons of Ares.'],[4,'Sevro and Victra raise three girls under a name that was once a joke.'],[5,'Ulysses, their only son, lives for less than a day.']]},
+{id:'lune',name:'Lune',b:1,home:'luna',crest:'moon',em:'Crescent moon',tag:'The Sovereign’s house',
+ status:[[1,'On the Morning Throne','ok'],[3,'Overthrown, one heir missing','bad'],[4,'Heir in hiding','warn'],[5,'Restored to the field','ok'],[6,'Claiming the throne','ok']],
+ notes:[[1,'Descended from Silenius the Lightbringer, who led the Conquering of Earth.'],[3,'Octavia dies and Lysander disappears with Cassius.'],[6,'The crescent is painted over the scythes on the old Morning Star.']]},
+{id:'raa',name:'Raa',b:2,home:'io',crest:'dragon',em:'Dragon',tag:'First among the Moon Lords',
+ status:[[2,'Loyal, resentful','warn'],[3,'Ruling an independent Rim','ok'],[4,'Split by coup','warn'],[6,'Bloodied but unbroken','warn']],
+ notes:[[2,'Poor by Core standards, and contemptuous of Core standards.'],[3,'Wins independence at Ilium at the price of its Dockyards, though it blames the wrong man.'],[4,'The truth about the Dockyards costs Romulus his life.'],[6,'Loses Dido and its seat at Sungrave.']]},
+{id:'telemanus',name:'Telemanus',b:2,home:'mars',crest:'fox',em:'Fox',tag:'Giants with excellent manners',
+ status:[[2,'Loyal to Virginia','ok'],[5,'Grieving Daxo','warn'],[6,'Kavax and Niobe reunited','ok']],
+ notes:[[2,'The oldest friends of House Augustus. Enormous, warm and never to be cornered.'],[3,'Among the first great Golds to accept Darrow as a Red.']]},
+{id:'julii',name:'Severus-Julii',b:2,home:'mars',crest:'sun',em:'Sun',tag:'Trade, fleets and grudges',
+ status:[[2,'Rich, and in play','ok'],[3,'Under Victra','ok']],
+ notes:[[2,'Agrippina backs whoever is winning. Her daughters disagree about who that is.'],[3,'The Julii fleet changes sides with Victra.']]},
+{id:'arcos',name:'Arcos',b:2,home:'europa',crest:'griffin',em:'Griffin',tag:'House of the Rage Knight',
+ status:[[2,'Patriarch murdered','bad'],[4,'Serving the Republic','ok'],[5,'Bereaved again','bad']],
+ notes:[[2,'Lorn retired to Europa to be a grandfather. History would not allow it.']]},
+{id:'grimmus',name:'Grimmus',b:2,home:'luna',crest:'skull',em:'Burning skull',tag:'The Sovereign’s sword arm',
+ status:[[2,'Feared','ok'],[4,'Commanding the Remnant','ok'],[6,'One living member','bad']],
+ notes:[[2,'The Ash Lord and his three daughters, the Furies.'],[4,'Loses its patriarch but not its fleet.']]},
+{id:'rath',name:'Valii-Rath',b:4,home:'mars',crest:'bull',em:'Minotaur',tag:'Beautiful monsters',
+ status:[[4,'Two brothers left','warn'],[6,'Holding the docks of Phobos','ok']],
+ notes:[[4,'Tactus’s family. His brothers Apollonius and Tharsus are what he might have become.']]},
+{id:'votum',name:'Votum',b:4,home:'mercury',crest:'tower',em:'Tower',tag:'Builders of Mercury',
+ status:[[4,'Dispossessed by the Rain','bad'],[5,'Restored','ok']],
+ notes:[[4,'Patrons of Heliopolis and Tyche.'],[5,'Cicero au Votum comes home behind Lysander’s banner.']]},
+{id:'carthii',name:'Carthii',b:4,home:'venus',crest:'ship',em:'Prow',tag:'Shipwrights of Venus',
+ status:[[4,'Remnant loyalists','ok'],[6,'At peace with Apollonius, for now','warn']],
+ notes:[[4,'Their yards arm the Remnant.'],[5,'Fight Apollonius corridor by corridor for the Dockyards.']]},
+{id:'saud',name:'Saud',b:4,home:'venus',crest:'flame',em:'Flame',tag:'Venusian power brokers',
+ status:[[4,'Remnant loyalists','ok']],
+ notes:[[4,'Rivals and partners of the Carthii.'],[5,'Lose part of their atomic arsenal to Apollonius.']]}
+];
+
+/* ---------- BATTLES ---------- */
+const BATTLES=[
+{id:'olympus',name:'Assault on Olympus',b:1,world:'mars',date:'The Institute',win:'Darrow’s army',
+ notes:[[1,'Darrow stops playing the Institute’s game and attacks the Proctors who are fixing it. He takes their floating fortress and wins the year.']],links:[[1,'char:darrow'],[1,'char:sevro'],[1,'char:virginia'],[1,'char:jackal']]},
+{id:'gala',name:'The Gala Massacre',b:2,world:'luna',date:'Luna, 741 PCE',win:'No one',
+ notes:[[2,'Darrow challenges Cassius before the whole Society, shows the Willow Way for the first time and takes his arm. The feast becomes a purge and House Augustus fights its way off the moon.']],links:[[1,'char:darrow'],[1,'char:cassius'],[2,'style:willow'],[1,'char:octavia']]},
+{id:'lions-rain',name:'The Lion’s Rain',b:2,world:'mars',rain:1,date:'Mars',win:'House Augustus',
+ notes:[[2,'The Iron Rain that takes Mars from the Bellona. Virginia drops the shields of Agea from the inside. Octavia barely escapes, and Darrow learns who Ares is.']],links:[[1,'char:darrow'],[1,'char:virginia'],[2,'char:ragnar'],[1,'house:bellona'],[1,'char:fitchner']]},
+{id:'triumph',name:'The Triumph at Agea',b:2,world:'mars',date:'15 March 742 PCE',win:'The Jackal and the Sovereign',
+ notes:[[2,'A victory feast turned slaughter. Nero and Lorn die, Victra is shot, and Darrow is shown Fitchner’s head in a box.']],links:[[1,'char:darrow'],[1,'char:jackal'],[1,'char:roque'],[2,'char:lorn'],[1,'char:nero']]},
+{id:'phobos-rising',name:'The Rising of Phobos',b:3,world:'phobos',date:'743 PCE',win:'The Rising',
+ notes:[[3,'Darrow reveals that he is alive and calls the workers of the moon to their feet. LowColors take the docks with tools and numbers.']],links:[[1,'char:darrow'],[1,'char:sevro'],[3,'char:quicksilver']]},
+{id:'ilium',name:'Battle of Ilium',b:3,world:'ilium',date:'743 PCE',win:'The Rising and the Moon Lords',
+ notes:[[3,'Darrow sacrifices the Pax to board Roque’s flagship from within a cloud of debris. The Sword Armada breaks.'],[3,'Afterwards he secretly destroys the Dockyards of Ganymede and lets the dead Roque take the blame.'],[4,'Ten years later, that secret comes out.']],links:[[1,'char:darrow'],[1,'char:roque'],[3,'char:romulus'],[3,'char:sefi'],[3,'ship:moonbreaker']]},
+{id:'fall-luna',name:'The Fall of Luna',b:3,world:'luna',date:'November 743 PCE',win:'The Rising',
+ notes:[[3,'Cassius delivers his “captives” to the Sovereign, and then lets them loose. Octavia and Aja die. The Jackal sets off atomics across the city before he is taken.']],links:[[1,'char:darrow'],[1,'char:cassius'],[1,'char:octavia'],[2,'char:aja'],[1,'char:jackal']]},
+{id:'mercury-rain',name:'The Iron Rain on Mercury',b:4,world:'mercury',rain:1,date:'July 753 PCE',win:'Solar Republic',
+ notes:[[4,'The largest Rain since the Conquering, launched without the Senate’s consent. The planet falls. About a million Republic soldiers die in a day, two hundred thousand of them Obsidian.']],links:[[1,'char:darrow'],[2,'char:orion'],[1,'char:dancer'],[4,'house:votum']]},
+{id:'gorgon',name:'Raid on Gorgon Isle',b:4,world:'venus',date:'November 753 PCE',win:'The Howlers',
+ notes:[[4,'Darrow, Sevro and Apollonius reach the Ash Lord and find a rotting man in bed. They burn him, and the war does not end.']],links:[[1,'char:darrow'],[1,'char:sevro'],[4,'char:apollonius'],[2,'char:magnus']]},
+{id:'caliban',name:'Battle of Caliban',b:5,world:'mercury',date:'November 753 PCE',win:'Society Remnant',
+ notes:[[5,'Atalantia ambushes and destroys the White Fleet. Between nine and ten million Republic soldiers are stranded on Mercury.']],links:[[4,'char:atalantia'],[2,'char:orion'],[2,'ship:dreadnought']]},
+{id:'ladon',name:'Battle of the Ladon',b:5,world:'mercury',rain:1,date:'5 to 6 January 754 PCE',win:'Neither side',
+ notes:[[5,'Darrow turns Mercury’s terraforming engines, the Storm Gods, on the Remnant’s landing. The storms outrun control and drown Tyche. Orion and Seraphina die, and the legions fall back on Heliopolis.']],links:[[1,'char:darrow'],[2,'char:orion'],[2,'char:lysander'],[4,'char:seraphina'],[5,'char:atlas']]},
+{id:'long-night',name:'The Long Night',b:5,world:'mercury',date:'February 754 PCE',win:'Society Remnant',
+ notes:[[5,'Lysander opens Heliopolis from within and raises its people against the Free Legions. Alexandar is murdered, Darrow’s razor is shattered and the Morning Star is taken.']],links:[[2,'char:lysander'],[1,'char:darrow'],[4,'char:alexandar'],[3,'ship:moonbreaker']]},
+{id:'doves',name:'The Day of Red Doves',b:5,world:'luna',date:'11 January 754 PCE',win:'The coup',
+ notes:[[5,'Dancer is poisoned mid-speech. The mob storms the Senate. Daxo is beheaded, Virginia barely lives, and the Republic loses Luna in an afternoon.']],links:[[1,'char:virginia'],[1,'char:dancer'],[2,'char:daxo'],[1,'char:jackal']]},
+{id:'eagle-rest',name:'The Duel at Eagle Rest',b:5,world:'mars',date:'February 754 PCE',win:'Volsung Fá',
+ notes:[[5,'Fá challenges Sefi for the crown of the Obsidians and kills her before her people. Olympia is sacked. Ephraim dies trying to finish it.']],links:[[3,'char:sefi'],[5,'char:fa'],[4,'char:ephraim'],[4,'char:volga']]},
+{id:'phobos-siege',name:'The Siege of Phobos',b:6,world:'phobos',date:'November to December 754 PCE',win:'Society Remnant',
+ notes:[[6,'Two weeks of fighting for the gate to Mars. Ajax falls to Victra and Thraxa. Virginia surrenders the moon to Lysander in return for an uncontested evacuation.']],links:[[1,'char:virginia'],[2,'char:lysander'],[2,'char:victra'],[2,'char:kavax'],[5,'char:ajax']]},
+{id:'ilium-invasion',name:'The Invasion of Ilium',b:6,world:'ilium',date:'January to February 755 PCE',win:'The covenant',
+ notes:[[6,'Fá’s host falls on the Rim. Dido dies at Kalyke and Sungrave is sacked. Darrow challenges Fá, wins, and Volga finishes it.'],[6,'Darrow, Diomedes, Athena and Volga bind their peoples together against the Society.']],links:[[5,'char:fa'],[1,'char:darrow'],[4,'char:volga'],[4,'char:diomedes'],[4,'char:dido'],[6,'style:stone']]},
+{id:'garter',name:'The Burning of Demeter’s Garter',b:6,world:'io',date:'18 February 755 PCE',win:'Lysander au Lune',
+ notes:[[6,'With Atlas and Cassius dead in his hangar, Lysander turns the Lightbringer’s guns on the farms that feed the Rim, and calls it necessity.']],links:[[2,'char:lysander'],[1,'char:cassius'],[5,'char:atlas'],[4,'char:pytha'],[6,'ship:moonbreaker']]}
+];
+
+/* ---------- RAZOR STYLES ---------- */
+const STYLES=[
+{id:'razor',name:'The Razor',b:1,ico:'razor',tag:'Weapon of the Peerless',
+ notes:[[1,'A Gold’s weapon and birthright. Slack, it is a whip. At a touch it stiffens into a blade that will go through most armor.'],[2,'Darrow has his forged to a curve like a slingBlade, the tool of a Red miner.'],[5,'It is shattered by Lysander in the Long Night, who keeps the hilt.']],links:[[1,'char:darrow'],[1,'color:gold']]},
+{id:'kravat',name:'Kravat',b:2,ico:'kravat',tag:'Standard Gold schooling',
+ notes:[[2,'The common martial art of the Golds, taught with and without the blade. Direct, efficient, and known to every opponent you will ever meet.']],links:[[1,'color:gold'],[1,'char:cassius']]},
+{id:'willow',name:'The Willow Way',b:2,ico:'willow',tag:'Created by Lorn au Arcos',
+ notes:[[2,'Built during Lorn’s years as Rage Knight. The body turns about a fixed central axis, like branches around a trunk, and gives with every blow.'],[2,'Known living practitioners at the time of the Gala: Lorn, Aja and, to general horror, Darrow.'],[5,'Taught onward in fragments. Its weather-named stances include the Winter Whirlwind.']],links:[[2,'char:lorn'],[2,'char:aja'],[1,'char:darrow'],[2,'battle:gala']]},
+{id:'shadowfall',name:'Shadowfall',b:6,ico:'shadow',tag:'Style of the Rim',
+ notes:[[6,'Exclusive to the Golds of the Rim. Fought with the long hasta and short kitari, in the tradition of its founder, Dione au Megra. Its masters are called Shades.']],links:[[2,'house:raa'],[4,'char:diomedes']]},
+{id:'stone',name:'The Breath of Stone',b:6,ico:'stone',tag:'Created by Darrow of Lykos',
+ notes:[[6,'Where the willow keeps its trunk, the stone moves its center to meet the target. Darrow finds it in the breath of the wind through the mines and in the pages of The Path to the Vale.'],[6,'It is so new that its forms have no names.']],links:[[1,'char:darrow'],[2,'style:willow'],[6,'char:aurae'],[6,'battle:ilium-invasion']]}
+];
+
+/* ---------- SHIPS ---------- */
+const SHIPS=[
+{id:'moonbreaker',name:'MoonBreaker',b:1,len:7000,lenTxt:'6 – 8 km',est:1,view:'Side elevation',
+ role:'Capital flagship. Built to break planetary shields and anchor an armada.',
+ prop:'Clustered helium-3 fusion torches',propEst:1,arm:'Heavy railgun broadsides, particle cannons, missile batteries, ripWing hangars and spitTubes',crew:'Tens of thousands',crewEst:1,
+ ves:[[3,'Colossus','Built at Ganymede. Roque au Fabii’s flagship, captured by Darrow at Ilium.'],[3,'Morning Star','The same ship, renamed by Sefi and marked with red scythes. Flagship of the Rising.'],[5,'Morning Star (lost)','Taken by the Society Remnant on Mercury, February 754 PCE.'],[6,'Lightbringer','Rebuilt as Lysander’s flagship. The scythes are gone, and the crescent of Lune is in their place.']]},
+{id:'dreadnought',name:'Dreadnought',b:1,len:5000,lenTxt:'4 – 6 km',est:1,view:'Side elevation',
+ role:'Battleship. Takes and holds continents, and leads a House fleet.',
+ prop:'Helium-3 fusion torches',propEst:1,arm:'Railgun batteries, missile racks, ripWing squadrons and Iron Rain launch tubes',crew:'20,000 – 80,000',crewEst:1,
+ ves:[[2,'Vanguard','Five kilometers. Darrow and Sevro take its bridge by coming through the window.'],[2,'Pax','The Vanguard, renamed for Pax au Telemanus.'],[3,'Pax (lost)','Sacrificed at Ilium so that Darrow can board the enemy flagship.'],[4,'Annihilo','Flagship of House Grimmus, listed at just under 4 km.'],[6,'Dragon Song','Dido au Raa’s flagship, destroyed at Kalyke. Hull class unconfirmed.']]},
+{id:'torchship',name:'TorchShip',b:1,len:650,lenTxt:'500 – 800 m',est:1,view:'Side elevation',
+ role:'Fast escort and hunter. The working hull of every fleet.',
+ prop:'Oversized main torch on a slender hull',propEst:1,arm:'Railguns, missile tubes and point defense',crew:'About 600, plus up to 5,000 infantry',crewEst:1,
+ ves:[]},
+{id:'ripwing',name:'RipWing',b:1,len:13,lenTxt:'13 m',est:1,view:'Top elevation',
+ role:'Single-seat fighter, flown in squadrons of twelve.',
+ prop:'Twin fusion thrusters',propEst:1,arm:'Chainguns and missiles',crew:'1 Blue pilot',
+ ves:[]},
+{id:'leechcraft',name:'LeechCraft',b:1,len:30,lenTxt:'About 30 m',est:1,view:'Side elevation',
+ role:'Boarding pod. Clamps to an enemy hull, drills through and empties itself.',
+ prop:'Short-burn chemical or ion thrusters',propEst:1,arm:'Hull drill and magnetic clamps. Its real armament is its passengers',crew:'Up to 50 soldiers',
+ ves:[[5,'Carthii boarding craft','Three of them drill into the Venus Dockyards during the fight with Apollonius.']]}
+];
+
+/* =====================================================================
+   ART: every sigil, crest, portrait, planet and hull is inline SVG
+   ===================================================================== */
+const svg=(body,vb='0 0 100 100',cls='',extra='')=>`<svg viewBox="${vb}" class="${cls}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" ${extra}>${body}</svg>`;
+const F='fill="currentColor" stroke="none"';
+const SIG={
+ gold:`<circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="5" ${F}/><path d="M33 47C24 34 14 31 5 32c3 6 8 9 13 10-4 0-8 0-10-1 3 7 9 9 15 9-4 1-7 1-9 0 4 7 13 8 21 5M67 47c9-13 19-16 28-15-3 6-8 9-13 10 4 0 8 0 10-1-3 7-9 9-15 9 4 1 7 1 9 0-4 7-13 8-21 5"/><path d="M50 26v-9M50 74v9"/>`,
+ silver:`<path d="M62 15a36 36 0 1 0 0 70 30 30 0 0 1 0-70z"/><circle cx="66" cy="50" r="13"/><path d="M66 43v14"/>`,
+ white:`<path d="M30 21a22 9 0 0 1 40 0"/><path d="M50 26v56M36 84h28M20 42h60M20 42l-9 22h18zM80 42l-9 22h18z"/>`,
+ copper:`<circle cx="50" cy="32" r="18"/><path d="M50 50v38M34 68h32M16 88h68M43 27h14M43 36h14"/>`,
+ blue:`<path d="M50 12 70 66 50 54 30 66z"/><ellipse cx="50" cy="58" rx="40" ry="13" transform="rotate(-18 50 58)"/><ellipse cx="50" cy="58" rx="40" ry="13" transform="rotate(18 50 58)"/>`,
+ yellow:`<path d="M50 10v80"/><circle cx="50" cy="12" r="5" ${F}/><path d="M64 24c-34-4-40 14-14 20s22 22 0 24-20 12-6 16"/><path d="M64 24l8-4M64 24l7 5"/>`,
+ green:`<path d="M50 10 85 30v40L50 90 15 70V30z"/><path d="M50 36v-26M62 57l23 13M38 57 15 70"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="4" ${F}/>`,
+ violet:`<circle cx="50" cy="52" r="12"/><path d="M50 40V10M42 18l8-9 8 9M60 58l26 16M86 62l1 13-13 2M40 58 14 74M14 62l-1 13 13 2"/>`,
+ orange:`<path d="M44 10h12l2 11 9 4 9-7 8 8-7 9 4 9 11 2v12l-11 2-4 9 7 9-8 8-9-7-9 4-2 11H44l-2-11-9-4-9 7-8-8 7-9-4-9-11-2V46l11-2 4-9-7-9 8-8 9 7 9-4z"/><path d="M50 36l13 8v14l-13 8-13-8V44z"/>`,
+ gray:`<path d="M50 10 82 20v30c0 20-14 32-32 40-18-8-32-20-32-40V20z"/><path d="M32 44l18-13 18 13M32 62l18-13 18 13"/>`,
+ brown:`<path d="M12 46 50 16l38 30"/><path d="M22 58h56c0 18-12 26-28 26S22 76 22 58z"/><path d="M50 32v14M40 38v8M60 38v8"/>`,
+ obsidian:`<path d="M50 92 38 40h24z"/><path d="M22 84 74 22M78 84 26 22"/><path d="M66 14c12-2 20 6 20 18-8-2-14-2-20 2zM34 14c-12-2-20 6-20 18 8-2 14-2 20 2z"/>`,
+ pink:`<path d="M50 78C24 74 10 52 14 20c18 6 32 18 36 38 4-20 18-32 36-38 4 32-10 54-36 58z"/><path d="M26 36c10 6 16 16 18 28M74 36c-10 6-16 16-18 28"/><path d="M50 14c6 8 8 12 8 16a8 8 0 0 1-16 0c0-4 2-8 8-16z"/>`,
+ red:`<circle cx="50" cy="36" r="22"/><path d="M50 58v32M38 78l12 13 12-13M28 66h44"/><circle cx="50" cy="36" r="6" ${F}/>`
+};
+const CREST={
+ lion:`<path d="M50 12c18 0 32 12 34 30 1 20-14 40-34 46-20-6-35-26-34-46 2-18 16-30 34-30z"/><path d="M34 42l8 4M66 42l-8 4M50 44v14M42 60l8 6 8-6M50 66v8M30 24l6 12M70 24l-6 12M20 50l10 4M80 50l-10 4M28 70l8-6M72 70l-8-6"/>`,
+ eagle:`<path d="M50 20c6 0 10 4 10 10l-4 6h-6l-6 4v-12c0-5 2-8 6-8z"/><path d="M44 40C28 24 14 24 6 28c4 20 18 32 36 34M56 40c16-16 30-16 38-12-4 20-18 32-36 34"/><path d="M42 62l8 26 8-26"/>`,
+ wolf:`<path d="M18 12l16 18h32l16-18v36L62 72 50 90 38 72 18 48z"/><path d="M32 46l10 6M68 46l-10 6M44 74h12"/>`,
+ moon:`<path d="M66 14a38 38 0 1 0 0 72 32 32 0 0 1 0-72z"/><path d="M74 38v24M62 50h24"/>`,
+ dragon:`<path d="M80 18C54 8 24 22 30 42c4 14 36 10 34 26-2 14-26 14-42 4"/><path d="M80 18l8 8-14 6zM44 22l-12-12M34 34 16 28M54 50l14-10M64 62l16 0M22 72l-10 12 18-2"/>`,
+ fox:`<path d="M14 18l22 14h28l22-14-6 36-30 34-30-34z"/><path d="M34 50l8 3M66 50l-8 3M50 88 40 70h20z"/>`,
+ sun:`<circle cx="50" cy="50" r="18"/><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20 70 30M30 70 20 80"/>`,
+ griffin:`<path d="M30 14c16-4 30 4 32 18l12 6-12 6c0 20-10 30-28 42 2-16-6-22-10-34s0-30 6-38z"/><path d="M46 32h4M58 52c14 0 24 6 30 20-12-2-18 0-24 8"/>`,
+ skull:`<path d="M50 24c18 0 28 12 28 26 0 10-6 14-10 18v14H32V68c-4-4-10-8-10-18 0-14 10-26 28-26z"/><circle cx="39" cy="52" r="6"/><circle cx="61" cy="52" r="6"/><path d="M44 82v-8M56 82v-8M32 22c-2-6 2-10 4-14 4 4 4 8 6 10 2-6 4-10 8-14 4 4 6 8 8 14 2-2 2-6 6-10 2 4 6 8 4 14"/>`,
+ bull:`<path d="M8 16c4 16 14 20 24 20h36c10 0 20-4 24-20M32 36l6 34 12 18 12-18 6-34"/><path d="M40 52l6 3M60 52l-6 3M44 74a6 6 0 0 0 12 0"/>`,
+ tower:`<path d="M34 88V38l-6-8V14h10v8h7v-8h10v8h7v-8h10v16l-6 8v50zM22 88h56M50 88V72M46 48h8"/>`,
+ ship:`<path d="M50 10c4 22 18 40 34 48L64 86H36L16 58c16-8 30-26 34-48z"/><path d="M50 10v76M28 66h44"/>`,
+ flame:`<path d="M52 8c4 20 28 28 26 52-2 18-14 30-28 30S22 78 22 60c0-14 10-20 14-32 6 4 8 8 8 14 6-8 10-20 8-34z"/><path d="M50 58c8 8 10 12 10 18a10 10 0 0 1-20 0c0-6 2-10 10-18z"/>`,
+ battle:`<path d="M18 14l50 56M82 14 32 70M60 78l16-16M24 62l16 16M68 70l14 16M32 70 18 86"/>`,
+ rain:`<path d="M12 78a60 60 0 0 1 76 0"/><path d="M26 10v28M50 6v36M74 10v28M38 24v28M62 24v28M20 34l6 8 6-8M44 38l6 8 6-8M68 34l6 8 6-8"/>`,
+ razor:`<path d="M22 88l12-14 6 6-12 14zM36 74C46 40 58 26 86 8 76 36 64 56 42 78"/>`,
+ kravat:`<path d="M20 80l60-60M50 14v72M14 50h72"/><circle cx="50" cy="50" r="22"/>`,
+ willow:`<path d="M50 90V26"/><path d="M50 26c-24-10-36 10-34 40M50 26c24-10 36 10 34 40M50 30c-14 0-20 14-20 44M50 30c14 0 20 14 20 44"/>`,
+ shadow:`<path d="M78 8 30 72M30 72l-8 20 16-12zM24 30l26 34"/><path d="M60 70a26 10 0 1 1-20 14"/>`,
+ stone:`<path d="M26 74 16 48l20-26 32-4 18 28-10 30-26 12z"/><path d="M36 22l10 28-20 24M46 50l40-4M46 50l4 38"/>`
+};
+const ICON={
+ dash:`<path d="M12 60a38 38 0 1 1 76 0"/><path d="M50 60 70 34M24 76h52"/>`,
+ map:`<circle cx="50" cy="50" r="9" ${F}/><ellipse cx="50" cy="50" rx="42" ry="17"/><ellipse cx="50" cy="50" rx="26" ry="42" transform="rotate(50 50 50)"/>`,
+ colors:`<path d="M50 10 92 86H8zM36 36h28M22 61h56M50 36v25M36 61v25M64 61v25"/>`,
+ fleet:`<path d="M6 54 26 40h30l14-12h8v14l16 10-14 12H22z"/><path d="M34 52h34"/>`,
+ data:`<path d="M20 12h44l16 16v60H20zM34 42h32M34 56h32M34 70h18"/>`,
+ snd:`<path d="M12 38h16l22-18v60L28 62H12zM66 36c8 8 8 20 0 28M78 24c16 16 16 36 0 52"/>`,
+ mute:`<path d="M12 38h16l22-18v60L28 62H12zM66 38l24 24M90 38 66 62"/>`,
+ crt:`<path d="M10 18h80v56H10zM10 32h80M10 46h80M10 60h80M34 88h32"/>`,
+ soc:`<path d="M50 8 92 86H8z"/><circle cx="50" cy="58" r="12"/>`,
+ ares:`<path d="M28 88V30a22 22 0 0 1 44 0v58L56 72V46H44v26zM50 8v14M34 46h32"/>`
+};
+const ico=n=>svg(ICON[n]);
+const colorOf=id=>COLORS.find(c=>c.id===id);
+
+/* portrait: a caste bust, seeded from the subject id so it is stable */
+const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);return (h^h>>>16)>>>0};
+const LONG=['virginia','eo','antonia','octavia','victra','orion','theodora','sefi','lyria','volga','dido','seraphina','atalantia','aurae','roque','ragnar'];
+function portrait(x){
+  const c=colorOf(x.color),h=seed(x.id),k=c.hex,big=x.color==='obsidian'?1.12:x.color==='red'?.93:1;
+  const hair=[
+   'M36 50C30 22 48 12 62 14s28 14 22 38c-4-10-8-16-14-18-10 4-22 4-28 2-2 4-4 8-6 14z',
+   'M34 58C26 24 46 10 62 12s30 18 26 50l4 34c-8-6-12-16-12-30 0-12-2-20-8-28-10 4-20 4-26 0-6 8-6 18-6 30 0 14-4 24-12 28z',
+   'M40 40c2-18 12-26 22-26s18 6 20 24c-12-8-30-8-42 2z',
+   'M36 46c0-24 12-34 26-34 6-6 14-4 12 2 10 6 12 18 10 34-4-10-10-14-16-14-12 2-24 2-32 12z'][x.id==='daxo'?2:LONG.includes(x.id)?[0,1][h%2]:[2,3][h%2]];
+  const jaw=[ 'M40 44c0-16 8-24 20-24s20 8 20 24c0 18-8 34-20 34S40 62 40 44z','M39 42c0-14 9-22 21-22s21 8 21 22l-3 22-11 14H53L42 64z'][(h>>>3)%2];
+  return `<svg viewBox="0 0 120 160" class="port" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="p${x.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${k}" stop-opacity=".5"/><stop offset="1" stop-color="#08080a"/></linearGradient></defs>
+  <rect width="120" height="160" fill="url(#p${x.id})"/>
+  <g transform="translate(72 18) scale(.62)" fill="none" stroke="${k}" stroke-width="3" opacity=".4" style="color:${k}"><g transform="translate(-50 0) scale(1.4)">${SIG[x.color]}</g></g>
+  <g transform="translate(60 160) scale(${big}) translate(-60 -160)">
+  <path d="M6 164c2-34 18-46 40-52V84h28v28c22 6 38 18 40 52z" fill="#15151a" stroke="${k}" stroke-width="1.5"/>
+  <path d="M60 164c0-20 6-44 14-52 22 6 38 18 40 52z" fill="${k}" opacity=".22"/>
+  <path d="M47 60h26v52L60 126 47 112z" fill="#372e29"/><path d="M60 60h13v52L60 126z" fill="#4d4138"/>
+  <path d="${jaw}" fill="#4a3f38"/><path d="M60 20c12 0 20 8 20 24 0 18-8 34-20 34z" fill="#6b5a4d"/>
+  <path d="${hair}" fill="${x.color==='obsidian'?'#e7e7ea':k}" ${x.color==='blue'?'opacity=".35"':''}/>
+  <path d="M46 48h9M65 48h9" stroke="${x.color==='obsidian'?'#050505':k}" stroke-width="3.5"/>
+  <path d="M54 66h12" stroke="#1c1613" stroke-width="2"/>
+  <path d="M20 132l24-14 16 18 16-18 24 14" fill="none" stroke="${k}" stroke-width="2.5"/></g></svg>`;
+}
+
+/* planet: lit toward (lx,ly), with simple world-specific surface marks */
+let gid=0;
+function globe(w,cx,cy,r,lx=-.5,ly=-.3){
+  const i='g'+(gid++),[a,b]=w.pal;
+  const marks={
+   mars:'<path d="M-.8-.1C-.4-.3 0 .1.7-.1L.8.05C.2.2-.3 0-.8.1z" opacity=".55"/><circle cx="-.1" cy="-.95" r=".28" fill="#fff" opacity=".7"/><circle cx=".3" cy=".45" r=".16" opacity=".4"/>',
+   earth:'<path d="M-.6-.5C-.2-.8.1-.5 0-.2S-.4.1-.3.5-.7 0-.6-.5zM.3-.4C.6-.5.8-.1.6.2S.3.7.2.3.1-.3.3-.4z" fill="#6f9a5c" opacity=".9"/>',
+   luna:'<circle cx="-.2" cy="-.2" r=".25" opacity=".4"/><circle cx=".35" cy=".2" r=".18" opacity=".4"/><circle cx="-.1" cy=".5" r=".12" opacity=".4"/>',
+   ilium:'<path d="M-1-.55H1v.16H-1zM-1-.15H1v.26H-1zM-1 .4H1v.14H-1z" opacity=".5"/><ellipse cx=".3" cy=".3" rx=".24" ry=".13" fill="#b5492e"/>',
+   saturn:'<path d="M-1-.4H1v.15H-1zM-1 .1H1v.2H-1z" opacity=".35"/>',
+   venus:'<path d="M-1-.3C-.3-.6.3 0 1-.3V-.1C.3.2-.3-.3-1 0zM-1 .3C-.3.1.3.6 1 .3v.15C.3.75-.3.3-1 .5z" opacity=".35"/>',
+   europa:'<path d="M-.9-.2.8.3M-.3-.9.2.9M-.8.5.7-.6" stroke="#8a5a44" stroke-width=".05" fill="none"/>',
+   io:'<circle cx=".2" cy="-.3" r=".2" fill="#d2622a" opacity=".7"/><circle cx="-.4" cy=".2" r=".13" fill="#3a2a1a" opacity=".7"/><circle cx=".3" cy=".5" r=".1" fill="#3a2a1a" opacity=".7"/>'
+  }[w.id]||'<circle cx="-.3" cy="-.3" r=".22" opacity=".4"/><circle cx=".3" cy=".3" r=".28" opacity=".3"/><circle cx=".1" cy="-.6" r=".12" opacity=".35"/>';
+  const ring=w.id==='saturn'?r:0;
+  return `<defs><radialGradient id="${i}" cx="${.5+lx*.5}" cy="${.5+ly*.5}" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".95" stop-color="#000" stop-opacity=".85"/></radialGradient><clipPath id="c${i}"><circle r="1"/></clipPath></defs>
+  <g transform="translate(${cx} ${cy})">${ring?`<path d="M${-ring*2.1} 0A${ring*2.1} ${ring*.6} 0 0 1 ${ring*2.1} 0" fill="none" stroke="#cdb888" stroke-width="${ring*.28}" opacity=".6"/>`:''}
+  <g transform="scale(${r})" stroke="none"><circle r="1" fill="${a}"/><g clip-path="url(#c${i})" fill="${b}">${marks}</g><circle r="1.01" fill="url(#${i})"/></g>
+  ${ring?`<path d="M${-ring*2.1} 0A${ring*2.1} ${ring*.6} 0 0 0 ${ring*2.1} 0" fill="none" stroke="#e8d3a0" stroke-width="${ring*.28}" opacity=".85"/>`:''}</g>`;
+}
+
+/* hulls: drawn in a box 1000 long, centred on y=0, bow to the right.
+   Returned at unit scale so the hangar can draw them at true length. */
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const HULL={
+ moonbreaker:{h:340,d:()=>`<path d="M40-40 90-78 330-92 372-140H470L500-104 700-84 880-40 1000-4 960 26 800 62 560 84 470 118H300L250 86 90 70 40 40z" fill="#23232a"/><path d="M40 0H985L960 26 800 62 560 84 470 118H300L250 86 90 70 40 40z" fill="#000" opacity=".4" stroke="none"/><path d="M90-78V70M250-88V86M500-104V98M700-84V72M40 0H985M330-92 700-84"/>${rep(16,i=>`<path d="M${270+i*36} 24v14" stroke-width="7"/>`)}${rep(12,i=>`<path d="M${290+i*32}-34v-10" stroke-width="6"/>`)}<path d="M392-140v-14M430-140v-26M452-140v-10"/><path d="M700-84l34-24h44l10 34M640 78l24 22h50l20-34"/>${rep(4,i=>`<path d="M40 ${-34+i*22}h-26v12h26z" fill="var(--warn)" stroke="none"/>`)}<path d="M560-60 660-20 560 14c40-24 40-50 0-74z" fill="var(--ac)" stroke="none"/>`},
+ dreadnought:{h:290,d:()=>`<path d="M50-34 120-62H360L400-104H480L510-62 790-44 1000 0 790 40 540 58 480 84H280L240 58H110L50 34z" fill="#23232a"/><path d="M50 0H1000L790 40 540 58 480 84H280L240 58H110L50 34z" fill="#000" opacity=".4" stroke="none"/><path d="M120-62V58M360-62V80M510-62V60M790-44V40M50 0H990"/>${rep(10,i=>`<path d="M${300+i*46} 20h22" stroke-width="7"/>`)}${rep(5,i=>`<path d="M${540+i*46}-54v-12h20"/>`)}<path d="M430-104v-36M460-104v-20"/>${rep(3,i=>`<path d="M50 ${-28+i*20}H18v14h32z" fill="var(--warn)" stroke="none"/>`)}`},
+ torchship:{h:170,d:()=>`<path d="M150-58 260-40H620L700-58H780L820-30 1000 0 820 30 760 42H260L150 58z" fill="#23232a"/><path d="M150 0H1000L820 30 760 42H260L150 58z" fill="#000" opacity=".4" stroke="none"/><path d="M150-70 60-52V52L150 70z" fill="#2c2620"/><path d="M60-40 0-16V16L60 40z" fill="var(--warn)" stroke="none"/><path d="M260-40V42M400-40V42M620-40V42M150 0H990M320-40 340-84H480L510-40M330 42 350 78H470L490 42"/>${rep(6,i=>`<path d="M${640+i*24} 12h10" stroke-width="7"/>`)}`},
+ ripwing:{h:600,d:()=>`<path d="M960 0 720-44 560-60 420-280 250-300 300-90 120-80 90-30V30L120 80 300 90 250 300 420 280 560 60 720 44z" fill="#23232a"/><path d="M960 0H90V30L120 80 300 90 250 300 420 280 560 60 720 44z" fill="#000" opacity=".35" stroke="none"/><path d="M780-22 640-32 600 0 640 32 780 22 830 0z" fill="var(--ac)"/><path d="M420-280 380-90M420 280 380 90M300-90H560M300 90H560M300-284 620-284M300 284H620" /><path d="M90-66H30V-20H90zM90 66H30V20H90z" fill="var(--warn)" stroke="none"/>`},
+ leechcraft:{h:420,d:()=>`<path d="M140-120 260-160H640L760-110V110L640 160H260L140 120z" fill="#23232a"/><path d="M140 0H760V110L640 160H260L140 120z" fill="#000" opacity=".35" stroke="none"/><path d="M760-90 850-60 1000 0 850 60 760 90z" fill="var(--ac)"/><path d="M850-60V60M900-40V40M260-160V160M450-160V160M640-160V160M140 0H760"/><path d="M700-130 820-190 910-140M700 130 820 190 910 140"/><path d="M320-90h70M320 90h70M510-90h70M510 90h70" stroke-width="16"/><path d="M140-90H70V-30H140zM140 90H70V30H140z" fill="var(--warn)" stroke="none"/>`}
+};
+const hull=(id,extra='')=>`<g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${extra}>${HULL[id].d()}</g>`;
+
+/* =====================================================================
+   APP
+   Future intel never reaches the DOM: gate() decides before rendering,
+   and search only ever sees text that has passed the gate.
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('datapad.'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('datapad.'+k,JSON.stringify(v))}catch{}}};
+const num=(v,d)=>Number.isInteger(v)&&v>=1&&v<=6?v:d;
+const S={clr:num(store.get('clr',1),1),prev:9,mode:store.get('mode','society')==='ares'?'ares':'society',snd:store.get('snd',true)!==false,crt:store.get('crt',true)!==false,
+ view:'dashboard',color:'gold',ship:'moonbreaker',norm:true,zoom:0,cat:'all',q:''};
+S.prev=S.clr;
+
+/* ---------- gating ---------- */
+const see=b=>b<=S.clr;
+const last=a=>{let r=null;for(const x of a||[])if(see(x[0]))r=x;return r};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=b=>b>S.prev&&see(b)?'fresh':'';
+const bar=(small,label='[REDACTED // CLEARANCE DENIED]')=>`<button class="rd ${small?'s':''}" data-deny>${label}</button>`;
+/* One bar closes every gated section below full clearance, whether or not
+   more exists, so the number of bars can never hint at who survives. */
+const sealed=()=>S.clr<6?bar():'';
+const log=a=>`<ul class="log">${(a||[]).filter(n=>see(n[0])).map(n=>`<li class="${fresh(n[0])}">${n[1]}<small>Book ${n[0]}: ${BOOKS[n[0]-1]}</small></li>`).join('')}</ul>${sealed()}`;
+const stat=x=>{const s=last(x.status);return s?`<span class="st ${s[2]} ${fresh(s[0])}">${s[1]}</span>`:''};
+const nameOf=x=>(last(x.names)||[0,x.name])[1];
+const ctl=w=>{const c=last(w.ctl);return {b:c[0],f:FACTIONS[c[1]],id:c[1],who:c[2]}};
+
+const TYPES={char:CHARS,house:HOUSES,battle:BATTLES,style:STYLES,color:COLORS,world:WORLDS,ship:SHIPS};
+const find=(t,i)=>TYPES[t].find(x=>x.id===i);
+const TINT={house:'#d4af37',battle:'#e8604c',style:'#b9b3a4',ship:'#5fb8dc',world:'#e08f2c'};
+function chip(ref){
+  const [t,i]=ref.split(':'),x=find(t,i);
+  if(!see(x.b||1))return '';
+  const k=t==='char'?colorOf(x.color).hex:t==='color'?x.hex:TINT[t];
+  return `<button class="chip pl" data-go="${ref}" style="--k:${k}"><i></i>${t==='house'?'House ':''}${nameOf(x)}</button>`;
+}
+const chips=refs=>`<div class="chips">${[...new Set(refs)].map(chip).join('')}</div>`;
+const linkRefs=x=>(x.links||[]).filter(l=>see(l[0])).map(l=>l[1]);
+const sec=(t,b)=>`<div class="sec"><h3>${t}</h3>${b}</div>`;
+const kv=a=>`<dl class="kv">${a.filter(Boolean).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const est=f=>f?' <span class="est">// ESTIMATED INTEL</span>':'';
+
+/* ---------- synthesized sound ---------- */
+const Snd={ctx:null,hum:null,
+ on(){if(!S.snd)return null;try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return this.ctx.state==='running'||navigator.userActivation?.hasBeenActive?this.ctx:null}catch{return null}},
+ tone(type,f0,f1,t,g,at=0){const c=this.on();if(!c)return;const o=c.createOscillator(),v=c.createGain(),n=c.currentTime+at;o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(g,n+.006);v.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(v).connect(c.destination);o.start(n);o.stop(n+t+.02)},
+ noise(t,g,freq,at=0){const c=this.on();if(!c)return;const b=c.createBuffer(1,Math.ceil(c.sampleRate*t),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;v.gain.value=g;s.connect(f).connect(v).connect(c.destination);s.start(c.currentTime+at)},
+ click(){this.noise(.035,.5,2400);this.tone('square',170,70,.04,.05)},
+ chirp(){this.tone('sine',900,1900,.07,.05);this.tone('sine',1500,2700,.08,.035,.08)},
+ deny(){this.tone('square',150,120,.09,.06);this.tone('square',110,85,.14,.06,.11)},
+ grant(){[520,780,1170].forEach((f,i)=>this.tone('triangle',f,f*1.02,.11,.06,i*.07))},
+ humOn(){const c=this.on();if(!c||this.hum)return;const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),v=c.createGain();o.type='sawtooth';o.frequency.value=58;l.type='square';l.frequency.value=13;lg.gain.value=9;l.connect(lg).connect(o.frequency);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=320;v.gain.setValueAtTime(.0001,c.currentTime);v.gain.exponentialRampToValueAtTime(.07,c.currentTime+.08);o.connect(f).connect(v).connect(c.destination);o.start();l.start();this.hum={o,l,v}},
+ humOff(){const h=this.hum;if(!h)return;this.hum=null;const n=this.ctx.currentTime;h.v.gain.cancelScheduledValues(n);h.v.gain.setTargetAtTime(.0001,n,.03);h.o.stop(n+.2);h.l.stop(n+.2)}
+};
+
+/* ---------- views ---------- */
+const NAV=[['dashboard','Terminal','dash'],['map','System','map'],['colors','Colors','colors'],['hangar','Hangar','fleet'],['database','Dossiers','data']];
+const vh=(t,p)=>`<div class="vh"><div><h1>${t}</h1><p>${p}</p></div></div>`;
+const tally=()=>{const m={};for(const w of WORLDS)if(see(w.b)){const c=ctl(w);(m[c.id]??={f:c.f,n:0}).n++}return Object.values(m).sort((a,b)=>b.n-a.n)};
+
+const V={
+dashboard(){
+  const sr=SITREP[S.clr-1],pool=CHARS.filter(c=>see(c.b)),d=new Date(),day=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5),c=pool[day%pool.length];
+  const count=a=>a.filter(x=>see(x.b||1)).length;
+  return `<div class="pl" id="strip"><div class="hd"><h1 class="${fresh(S.clr)}">${sr[0]}</h1><p>${sr[1]}</p></div>
+  <div id="line">${['mercury','venus','luna','mars','belt','ilium'].map((id,i)=>{const w=find('world',id),k=ctl(w),r=[22,32,24,34,0,52][i];
+    const art=id==='belt'?rep(16,j=>{const s=seed('b'+j*7);return `<circle cx="${22+s%96}" cy="${28+(s>>>5)%68}" r="${1.5+(s>>>9)%5}" fill="#8b8375"/>`}):globe(w,70,62,r,-.8,-.1);
+    return `<button data-go="world:${id}" style="--k:${k.f.c}"><svg viewBox="0 0 140 124" aria-hidden="true">${r?`<circle cx="70" cy="62" r="${r+7}" fill="none" stroke="${k.f.c}" stroke-width="2" stroke-dasharray="${r>40?'30 8':'14 6'}"/>`:''}${art}</svg><b>${w.name}</b><span class="${fresh(k.b)}">${k.f.name}</span></button>`}).join('')}</div>
+  <div class="bar" role="img" aria-label="Share of ${WORLDS.filter(w=>see(w.b)).length} charted worlds by controlling faction">${tally().map(t=>`<i style="--k:${t.f.c};--n:${t.n}"></i>`).join('')}</div>
+  <div class="key">${tally().map(t=>`<span><i class="dot" style="--k:${t.f.c}"></i>${t.f.name}: ${t.n} ${t.n===1?'world':'worlds'}</span>`).join('')}</div></div>
+  <div class="two"><div class="pl" id="dotd"><div>${portrait(c)}</div><div><span class="mut">Dossier of the day</span><h2 style="font-size:32px;margin:2px 0 6px">${nameOf(c)}</h2><p class="act">${last(c.role)[1]}</p><p style="margin:10px 0">${last(c.notes)[1]}</p><p style="margin-bottom:16px">${stat(c)}</p><button class="btn pl pri" data-go="char:${c.id}">Open dossier</button></div></div>
+  <div id="jump">${[['map','Tactical map','Who holds each world, and what it cost',count(WORLDS)],['colors','The 14 Colors','Sigils, bodies and duties of every caste',14],['hangar','Fleet hangar','Hulls from boarding pod to MoonBreaker',5],['database','Dossiers','People, Houses, battles and blades',count(CHARS)+count(HOUSES)+count(BATTLES)+count(STYLES)]].map(j=>`<button class="pl" data-nav="${j[0]}">${ico(NAV.find(n=>n[0]===j[0])[2])}<span><b>${j[1]}</b><small>${j[2]}</small></span><em>${j[3]}</em></button>`).join('')}</div></div>
+  <p class="foot">Clearance covers everything up to the <b>end</b> of the selected book. If you are partway through one, select the book before it. This is an unofficial fan reference to the Red Rising saga by Pierce Brown. Figures marked <span class="est">// ESTIMATED INTEL</span> are fan-compiled or inferred, and sigils, crests and portraits are original interpretations.</p>`},
+
+map(){return vh('Solar system tactical map','Select a world to open its dossier. Rings show who holds it at your clearance. Distances are compressed.')+
+  `<div class="pl" id="mapbox"><svg id="map" role="group" aria-label="Map of the solar system"></svg></div>
+  <div class="key" style="margin-top:14px">${tally().map(t=>`<span><i class="dot" style="--k:${t.f.c}"></i>${t.f.name} (${t.f.code})</span>`).join('')}</div>
+  <div class="chips" id="wl">${WORLDS.map(w=>see(w.b)?`<button class="chip pl" data-go="world:${w.id}" style="--k:${ctl(w).f.c}"><i></i>${w.name}</button>`:bar(1,'[REDACTED]')).join('')}</div>`},
+
+colors(){return vh('The fourteen Colors','The Society sorts humanity by birth and calls it order. Select a Color to pull its specimen card.')+
+  `<div id="cols"><div>${pyramid()}</div><div class="pl" id="spec"></div></div>`},
+
+hangar(){return vh('Ship and fleet hangar','Five hulls, from a thirteen-meter fighter to a flagship the length of a city.')+
+  `<div class="pl" id="dock"><div class="ctl"><div class="seg" role="group" aria-label="Scale mode"><button class="tg pl" data-norm="1" aria-pressed="${S.norm}">Normalize view</button><button class="tg pl" data-norm="0" aria-pressed="${!S.norm}">True scale</button></div>
+  <div id="zoomw" ${S.norm?'hidden':''}><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="100" value="${S.zoom}"><output id="zo" for="zoom"></output></div></div><svg id="bay" role="group" aria-label="Ship comparison"></svg></div><div id="shipd"></div>`},
+
+database(){return vh('Dossiers and cross-search','Every record at your clearance. Search reads names, titles, Colors, worlds and case notes.')+
+  `<input id="q" type="search" autocomplete="off" placeholder="Search dossiers" aria-label="Search dossiers" value="${esc(S.q)}"><div class="flt" id="flt"></div><p class="mut" id="cnt" role="status" style="margin-bottom:12px"></p><div id="grid"></div>`}
+};
+const AFTER={map:drawMap,colors:drawSpec,hangar(){drawBay();drawShip()},database:drawGrid};
+
+function render(){
+  $('#main').innerHTML=`<div class="view">${V[S.view]()}</div>`;
+  AFTER[S.view]?.();
+  $$('#nav button').forEach(b=>b.dataset.nav===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+function nav(v,silent){
+  if(!V[v])v='dashboard';
+  S.view=v;$('#main').scrollTop=0;render();
+  if(!silent)Snd.click();
+  if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch{}
+}
+
+/* ---------- map ---------- */
+function drawMap(){
+  const el=$('#map');if(!el)return;
+  const W=el.clientWidth,H=el.clientHeight,small=W<620,cx=W/2,cy=H/2,RX=W/2-(small?26:70),RY=H/2-(small?46:54),k=small?.72:1;
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const el2=(f)=>[RX*Math.max(f,small?f*.92+.06:f),RY*f];
+  const pos={},ANG=small?{mercury:225,venus:40,earth:178,mars:335,belt:262,ilium:108,saturn:290}:{};
+  const at=(o,id)=>{const [rx,ry]=el2(o.orbit),a=(ANG[id]??o.ang)*Math.PI/180;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]};
+  let s=`<defs><radialGradient id="sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".25" stop-color="#ffc84a"/><stop offset=".5" stop-color="#e2701e" stop-opacity=".45"/><stop offset="1" stop-color="#e2701e" stop-opacity="0"/></radialGradient></defs>`;
+  s+=rep(small?70:150,i=>{const a=seed('st'+i*13),b=seed(i*17+'x');return `<circle cx="${a%W}" cy="${b%H}" r="${.4+(a>>>8)%10/10}" fill="#fff" opacity="${.15+(b>>>7)%5/10}"/>`});
+  for(const o of [...WORLDS.filter(w=>w.orbit),SATURN]){const [rx,ry]=el2(o.orbit);
+    if(o.id==='belt')s+=rep(small?130:260,i=>{const h=seed('r'+i*31),a=i*2.399,j=.955+(h%90)/1000;return `<circle cx="${(cx+rx*j*Math.cos(a)).toFixed(1)}" cy="${(cy+ry*j*Math.sin(a)).toFixed(1)}" r="${.6+(h>>>6)%16/10}" fill="#9a9080" opacity="${.35+(h>>>4)%5/10}"/>`});
+    else s+=`<ellipse class="orb" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><ellipse class="orbd" style="--t:${12+o.orbit*50}s" pathLength="1060" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`}
+  const sr=small?34:58;s+=`<circle cx="${cx}" cy="${cy}" r="${sr}" fill="url(#sun)"/>`;
+  const lit=(x,y)=>{const d=Math.hypot(cx-x,cy-y)||1;return [(cx-x)/d*.8,(cy-y)/d*.8]};
+  const [sx,sy]=at(SATURN,'saturn');pos.saturn=[sx,sy];s+=globe(SATURN,sx,sy,SATURN.r*k,...lit(sx,sy))+`<text x="${sx}" y="${sy+SATURN.r*k+18}" text-anchor="middle">Saturn</text>`;
+  for(const w of WORLDS){
+    let x,y,mx=0;
+    if(w.parent){const p=pos[w.parent],a=w.ma*Math.PI/180,m=w.md*(small?.95:1.25);x=p[0]+m*Math.cos(a);y=p[1]+m*Math.sin(a);mx=Math.cos(a);s+=`<circle class="orb" cx="${p[0]}" cy="${p[1]}" r="${m}" stroke-dasharray="2 5"/>`}
+    else [x,y]=at(w,w.id);
+    pos[w.id]=[x,y];
+    const r=Math.max(w.r*k,3.5),open=see(w.b),c=open?ctl(w):null,col=open?c.f.c:'#6b655a',R=(w.r?r:9)+5;
+    const lab=open?w.name:'[REDACTED]',side=w.parent&&Math.abs(mx)>.5,ty=side?y+4:y+(w.parent&&Math.sin(w.ma*Math.PI/180)<0?-R-6:R+15),tx=side?x+Math.sign(mx)*(R+5):x,an=side?(mx>0?'start':'end'):'middle';
+    s+=`<g class="w" tabindex="0" role="button" ${open?`data-go="world:${w.id}" aria-label="${w.name}, held by ${c.f.name}"`:'data-deny aria-label="Redacted location"'}>
+     <circle class="hit" cx="${x}" cy="${y}" r="${Math.max(R+4,w.parent?17:22)}"/>
+     ${w.r?globe(w,x,y,r,...lit(x,y)):`<circle cx="${x}" cy="${y}" r="5" fill="#b3a891"/>`}
+     <circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${col}" stroke-width="2" ${c?.id==='contested'?'stroke-dasharray="4 4"':''}/>
+     <path class="ret" d="M${x-R-5} ${y-R+2}v-7h7M${x+R+5} ${y-R+2}v-7h-7M${x-R-5} ${y+R-2}v7h7M${x+R+5} ${y+R-2}v7h-7" fill="none" stroke="var(--act)" stroke-width="2"/>
+     <text x="${tx}" y="${ty}" text-anchor="${an}">${lab}</text>${open&&!w.parent?`<text class="fc" x="${tx}" y="${ty+15}" text-anchor="${an}" style="fill:${col}">${c.f.code}</text>`:''}</g>`;
+  }
+  el.innerHTML=s;
+}
+function worldPanel(w){
+  const c=ctl(w),bs=BATTLES.filter(b=>b.world===w.id&&see(b.b)),ppl=CHARS.filter(x=>x.home===w.id&&see(x.b));
+  return `<button class="x pl" data-close aria-label="Close">✕</button><h2 style="font-size:36px">${w.name}</h2><svg class="globe" viewBox="0 0 400 170" aria-hidden="true">${rep(50,i=>{const a=seed('q'+i*11);return `<circle cx="${a%400}" cy="${(a>>>9)%170}" r=".8" fill="#fff" opacity=".5"/>`})}${w.r?globe(w,200,85,66,-.6,-.4):rep(40,i=>{const a=seed('z'+i*9);return `<circle cx="${40+a%320}" cy="${20+(a>>>9)%130}" r="${2+(a>>>5)%9}" fill="#8b8375"/>`})}<circle cx="200" cy="85" r="77" fill="none" stroke="${c.f.c}" stroke-width="2" stroke-dasharray="40 10"/></svg>
+  ${kv([['Controlled by',`<span class="${fresh(c.b)}"><i class="dot" style="--k:${c.f.c}"></i>&ensp;<b>${c.f.name}</b><br>${c.who}</span>`],['Gravity',w.g+(/natural|tops/.test(w.g)?'':' natural')],['Terrain',w.terrain]])}
+  ${sec('Key locations',`<dl class="kv">${w.cities.filter(x=>see(x[0])).map(x=>`<div class="${fresh(x[0])}"><dt style="color:var(--act)">${x[1]}</dt><dd>${x[2]}</dd></div>`).join('')}</dl>${sealed()||(w.cities.length?'':'<p class="mut">No settlements indexed.</p>')}`)}
+  ${sec('Houses and people',chips([...w.houses.filter(h=>see(h[0])).map(h=>'house:'+h[1]),...ppl.map(p=>'char:'+p.id)])+(sealed()||(w.houses.length+ppl.length?'':'<p class="mut">None indexed.</p>')))}
+  ${sec('Battles and Iron Rains',`<div class="ppl">${bs.map(b=>`<button data-go="battle:${b.id}" class="${fresh(b.b)}"><span><b>${b.name}</b><br><span class="mut">${b.date}</span></span><span class="act">${b.rain?'Iron Rain':'Battle'}</span></button>`).join('')}</div>${sealed()||(bs.length?'':'<p class="mut">None indexed.</p>')}`)}
+  ${sec('Record of control',log(w.ctl.map(x=>[x[0],`<b>${FACTIONS[x[1]].name}.</b> ${x[2]}`])))}`;
+}
+
+/* ---------- colors ---------- */
+function pyramid(){
+  const rows=[1,2,3,4,4],T=[0,150,255,360,465],B=[150,255,360,465,570],X=y=>40+y*.86;let i=0,s='';
+  rows.forEach((n,r)=>{for(let j=0;j<n;j++){const c=COLORS[i++],g=5,t=T[r]+8,b=B[r]+4,ht=r?X(t)*.62:0,hb=X(b)*.62,p=(h,f)=>400-h+2*h*f;
+    const pts=r?[[p(ht,j/n)+g/2,t],[p(ht,(j+1)/n)-g/2,t],[p(hb,(j+1)/n)-g/2,b],[p(hb,j/n)+g/2,b]]:[[400,4],[400+hb,b],[400-hb,b]];
+    const mx=(p(ht,(j+.5)/n)+p(hb,(j+.5)/n))/2,my=r?(t+b)/2-12:98,z=r?.46:.5;
+    s+=`<g tabindex="0" role="button" data-color="${c.id}" class="${c.id===S.color?'on':''}" style="--k:${c.hex}" aria-label="${c.name}, ${c.tier} Color"><polygon points="${pts.map(q=>q.join()).join(' ')}"/><g class="s" transform="translate(${mx-50*z} ${my-50*z}) scale(${z})" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${SIG[c.id]}</g><text x="${mx}" y="${r?b-10:b-9}">${c.name}</text></g>`}});
+  return `<svg id="pyr" viewBox="60 0 680 582" role="group" aria-label="Pyramid of the fourteen Colors">${s}</svg>`;
+}
+function drawSpec(){
+  const c=find('color',S.color),el=$('#spec');if(!el)return;el.style.setProperty('--k',c.hex);
+  const n=c.ht.match(/[\d.]+/g).map(Number),lo=n[0],hi=n[1]||2.2,pc=v=>(v-1.4)/1.2*100,ppl=CHARS.filter(x=>x.color===c.id&&see(x.b)),mi=MINOR.filter(m=>m[0]===c.id&&see(m[1]));
+  el.innerHTML=`<div class="sg">${svg(`<g transform="translate(12 12) scale(.76)">${SIG[c.id]}</g>`)}<div><h2>${c.name}</h2><p>${c.ti}</p><p class="mut">${c.tier} Color${c.code?`, marked “${c.code}” in names`:''}</p></div></div>
+  ${sec('Body',`<p>${c.phys}</p><p style="margin-top:10px">Average height: <b>${c.ht}</b>${est(1)}</p><div class="htb"><i style="left:${pc(lo)}%;right:${100-pc(hi)}%"></i></div><div class="mut" style="display:flex;justify-content:space-between;font-size:12px"><span>1.4 m</span><span>2.0 m</span><span>2.6 m</span></div>`)}
+  ${sec('Duty',`<p>${c.role}</p><p class="mut" style="margin-top:8px">Sigil: ${c.sig}</p>`)}
+  ${sec('Notable individuals',`<div class="ppl">${ppl.map(x=>`<button data-go="char:${x.id}" class="${fresh(x.b)}"><b>${nameOf(x)}</b>${stat(x)}</button>`).join('')}${mi.map(m=>`<div class="${fresh(m[1])}"><b>${m[2]}</b><br><span class="mut">${m[3]}</span></div>`).join('')}</div>${sealed()||(ppl.length+mi.length?'':'<p class="mut">No individual files indexed for this Color.</p>')}`)}`;
+}
+
+/* ---------- hangar ---------- */
+const fmt=m=>m>=1000?(m/1000).toFixed(m%1000?1:0)+' km':m>=10?Math.round(m)+' m':m.toFixed(1)+' m';
+function drawBay(){
+  const el=$('#bay');if(!el)return;const W=el.clientWidth||600,small=W<560,L=small?0:128,A=W-L-14;let y=6,s='';
+  const span=8000/Math.pow(8000/16,S.zoom/100);
+  if(!S.norm){$('#zo').textContent=fmt(span)+' across'}
+  SHIPS.forEach(sh=>{
+    const len=S.norm?A*({moonbreaker:1,dreadnought:.86,torchship:.62,ripwing:.3,leechcraft:.36}[sh.id]):A*sh.len/span,sc=len/1000,full=HULL[sh.id].h*sc,over=len>A*1.6,rowH=S.norm?Math.max(full+10,58):over?64:Math.min(Math.max(full+10,64),360),top=y+(small?22:0),mid=top+rowH/2;
+    const tiny=len<9;
+    s+=`<g class="sh ${sh.id===S.ship?'on':''}" tabindex="0" role="button" data-ship="${sh.id}" aria-label="${sh.name}, ${sh.lenTxt}"><rect x="0" y="${y}" width="${W}" height="${rowH+(small?22:0)}" fill="${sh.id===S.ship?'color-mix(in srgb,var(--ac) 13%,transparent)':'transparent'}"/>
+    <text x="8" y="${small?y+16:mid-2}">${sh.name}</text><text class="d" x="${small?W-8:8}" y="${small?y+16:mid+16}" ${small?'text-anchor="end"':''}>${sh.lenTxt}</text>
+    <svg x="${L}" y="${top}" width="${A+14}" height="${rowH}" overflow="hidden">${over?`<path d="M4 14H${A}V${rowH-14}H4z" fill="var(--p2)"/><text class="d" x="16" y="${rowH/2+4}">${Math.round(sh.len/span).toLocaleString("en-US")} times wider than this view</text>`:`<g transform="translate(4 ${rowH/2}) scale(${sc})">${hull(sh.id)}</g>`}${tiny?`<path d="M${4+len/2} ${rowH/2-24}v16M${4+len/2} ${rowH/2+8}v16M${16+len} ${rowH/2}h16" stroke="var(--warn)" stroke-width="2"/><text class="d" x="${40+len}" y="${rowH/2+4}">Zoom in to resolve</text>`:''}</svg></g><path d="M0 ${y+rowH+(small?22:0)}H${W}" stroke="var(--ln)"/>`;
+    y+=rowH+(small?22:0)+2});
+  if(!S.norm){const nice=[5000,2000,1000,500,200,100,50,20,10,5,2].find(n=>n<=span/2.2),w=A*nice/span;s+=`<path d="M${L+4} ${y+10}v10h${w}v-10" fill="none" stroke="var(--act)" stroke-width="2"/><text class="d" x="${L+w+14}" y="${y+22}">${fmt(nice)}</text>`;y+=34}
+  el.setAttribute('viewBox',`0 0 ${W} ${y}`);el.style.height=y+'px';el.innerHTML=s;
+}
+function drawShip(){
+  const s=find('ship',S.ship),h=HULL[s.id].h,el=$('#shipd');if(!el)return;
+  const v=s.ves.filter(x=>see(x[0]));
+  el.innerHTML=`<div class="pl"><h2>${s.name}</h2><p class="mut">${s.view}, bow to the right</p><svg class="sil" viewBox="-20 ${-h/2-20} 1040 ${h+40}" aria-hidden="true">${hull(s.id)}</svg><p>${s.role}</p>
+  ${sec('Notable vessels',`<ul class="log">${v.map(x=>`<li class="${fresh(x[0])}"><b class="act">${x[1]}</b><br>${x[2]}<small>Book ${x[0]}: ${BOOKS[x[0]-1]}</small></li>`).join('')}</ul>${sealed()||(v.length?'':'<p class="mut">No individual hulls of this class are indexed.</p>')}`)}</div>
+  <div class="pl"><h2>Technical readout</h2>${kv([['Length',`<b>${s.lenTxt}</b>${est(s.est)}`],['Propulsion',s.prop+est(s.propEst)],['Armament',s.arm],['Crew',s.crew+est(s.crewEst)],['Relative size',(m=>m>=1.15?`${m<10?m.toFixed(1):Math.round(m).toLocaleString('en-US')} times as long as a ripWing`:'The baseline')(s.len/13)+est(1)]])}
+  ${sec('Appears in',chips([...CHARS.filter(c=>see(c.b)&&linkRefs(c).includes('ship:'+s.id)).map(c=>'char:'+c.id),...BATTLES.filter(b=>see(b.b)&&linkRefs(b).includes('ship:'+s.id)).map(b=>'battle:'+b.id)])+sealed())}</div>`;
+}
+
+/* ---------- database ---------- */
+const CATS=[['all','All records'],['char','Characters'],['house','Great Houses'],['battle','Battles'],['style','Razor styles']];
+const plain=h=>h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'");
+/* search text: visible fields only */
+function hay(t,x){return plain([nameOf(x),t==='house'?'House':'',x.tag,x.em,x.color,x.home&&find('world',x.home).name,x.world&&find('world',x.world).name,x.date,x.win,...['alias','role','status','notes'].flatMap(k=>{const v=(x[k]||[]).filter(n=>see(n[0]));return k==='status'||k==='role'?(v.length?[v.at(-1)[1]]:[]):v.map(n=>n[1])}),...linkRefs(x).map(r=>{const [a,b]=r.split(':');const e=find(a,b);return see(e.b||1)?nameOf(e):''})].filter(Boolean).join(' '))}
+const emblem=(t,x)=>t==='char'?portrait(x):svg(t==='house'?CREST[x.crest]:t==='style'?CREST[x.ico]:CREST[x.rain?'rain':'battle'],'-8 -8 116 116');
+const sub=(t,x)=>t==='char'?last(x.role)[1]:t==='battle'?`${find('world',x.world).name}. Victor: ${x.win}`:x.tag;
+function drawGrid(){
+  if(!$('#grid'))return;
+  $('#flt').innerHTML=CATS.map(c=>`<button class="tg pl ${S.cat===c[0]?'on':''}" data-cat="${c[0]}" aria-pressed="${S.cat===c[0]}">${c[1]}</button>`).join('');
+  const words=plain(S.q).split(/\s+/).filter(Boolean),ts=S.cat==='all'?['char','house','battle','style']:[S.cat];let out='',n=0,sl=0;
+  for(const t of ts)for(const x of TYPES[t]){
+    if(!see(x.b)){sl++;continue}
+    const h=words.length?hay(t,x):'';if(!words.every(w=>h.includes(w)))continue;n++;
+    out+=`<button class="card pl" data-go="${t}:${x.id}"><span class="em">${emblem(t,x)}</span><span class="${fresh(x.b)}"><b>${t==='house'?'House ':''}${nameOf(x)}</b><small>${sub(t,x)}</small>${stat(x)}</span></button>`}
+  if(!words.length)out+=rep(sl,()=>`<button class="card pl sealed" data-deny><span class="em">${svg('<path d="M26 46h48v38H26zM34 46V32a16 16 0 0 1 32 0v14M50 60v10"/>')}</span><span><b>Sealed record</b><span class="rd">[REDACTED // CLEARANCE DENIED]</span></span></button>`);
+  $('#cnt').textContent=`${n} ${n===1?'record':'records'} open.${sl?(words.length?` ${sl} sealed records are not searched.`:` ${sl} sealed.`):''}`;
+  $('#grid').innerHTML=out||'<p>Nothing matches at this clearance. Try a name, a Color or a world.</p>';
+}
+function dossier(t,x){
+  const al=(x.alias||[]).filter(a=>see(a[0])).map(a=>a[1]);let head,rows,extra='',refs=linkRefs(x);
+  if(t==='char'){head=portrait(x);rows=[['Color',chip('color:'+x.color)],x.home&&['Homeworld',chip('world:'+x.home)],al.length&&['Also known as',al.join(', ')],['Status',stat(x)+(S.clr<6?'<br><span class="mut">As of the end of Book '+S.clr+'</span>':'')]];
+    for(const b of BATTLES)if(see(b.b)&&b.links.some(l=>see(l[0])&&l[1]==='char:'+x.id))refs.push('battle:'+b.id)}
+  if(t==='house'){head=svg(CREST[x.crest],'-10 -10 120 120','','style="color:var(--act);background:#060608"');rows=[['Seat',chip('world:'+x.home)],['Crest',x.em+est(1)],['Standing',stat(x)]];
+    refs.push(...CHARS.filter(c=>see(c.b)&&linkRefs(c).includes('house:'+x.id)).map(c=>'char:'+c.id),...BATTLES.filter(c=>see(c.b)&&linkRefs(c).includes('house:'+x.id)).map(c=>'battle:'+c.id))}
+  if(t==='battle'){head=svg(CREST[x.rain?'rain':'battle'],'-10 -10 120 120','','style="color:var(--act);background:#060608"');rows=[['Theater',chip('world:'+x.world)],['Date',x.date],['Type',x.rain?'Iron Rain or mass orbital assault':'Battle'],['Outcome',`<b>${x.win}</b>`]]}
+  if(t==='style'){head=svg(CREST[x.ico],'-10 -10 120 120','','style="color:var(--act);background:#060608"');rows=[['Origin',x.tag]]}
+  refs=refs.filter(r=>r!==t+':'+x.id);
+  return `<button class="x pl" data-close aria-label="Close">✕</button><div class="dh"><div>${head}</div><div><h2>${t==='house'?'House ':''}${nameOf(x)}</h2><p class="act" style="margin:6px 0 10px">${t==='char'?last(x.role)[1]:x.tag||''}</p>${kv(rows)}</div></div>
+  ${sec('Case notes',log(x.notes))}${refs.length?sec('Linked records',chips(refs)):''}`;
+}
+
+/* ---------- opening records ---------- */
+let cur=null;
+function show(id,html){const d=$('#'+id),other=$(id==='slide'?'#modal':'#slide');if(other.open)other.close();$('#'+id+'b').innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0}
+function go(ref,quiet){
+  const [t,i]=ref.split(':'),x=find(t,i);if(!x||!see(x.b||1))return;
+  if(t==='color'||t==='ship'){closeAll();if(t==='color')S.color=i;else S.ship=i;nav(t==='color'?'colors':'hangar',true)}
+  else{cur=ref;t==='world'?show('slide',worldPanel(x)):show('modal',dossier(t,x))}
+  if(!quiet)Snd.chirp();
+}
+function closeAll(){$$('dialog').forEach(d=>d.open&&d.close());cur=null}
+
+let tt;
+function toast(m){const e=$('#toast');e.textContent=m;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch{}},2600)}
+function deny(el){el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);Snd.deny();toast('Clearance denied. Select a later book in the header to decrypt.')}
+
+function setClr(n){
+  S.prev=S.clr;S.clr=n;store.set('clr',n);
+  const top=$('#main').scrollTop;render();$('#main').scrollTop=top;
+  if(cur){const x=cur;const [t,i]=x.split(':');see(find(t,i).b||1)?go(x,true):closeAll()}
+  n>S.prev?Snd.grant():Snd.click();S.prev=n;
+}
+function chrome(){
+  const r=document.documentElement;r.dataset.mode=S.mode;$('#scan').hidden=!S.crt;const a=S.mode==='ares';
+  $('#brand').innerHTML=`${svg(ICON[a?'ares':'soc'],'0 0 100 100','','style="color:var(--ac)"')}<div><b>${a?'ARES//DECRYPT':'AUREATE DATAPAD'}</b><small>${a?'Stolen feed. Break the chains.':'Property of the Society. Hic sunt leones.'}</small></div>`;
+  $('#mode').innerHTML=ico(a?'soc':'ares')+`<span>${a?'Society mode':'Ares mode'}</span>`;$('#mode').setAttribute('aria-label',a?'Switch to Society mode':'Switch to Sons of Ares mode');
+  $('#crt').innerHTML=ico('crt')+'<span>Scanlines</span>';$('#crt').setAttribute('aria-pressed',S.crt);
+  $('#mute').innerHTML=ico(S.snd?'snd':'mute')+`<span>${S.snd?'Sound on':'Muted'}</span>`;$('#mute').setAttribute('aria-pressed',S.snd);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-deny],[data-go],[data-nav],[data-close],[data-color],[data-ship],[data-norm],[data-cat]');
+  if(!t){if(e.target.matches('dialog'))closeAll();return}
+  const d=t.dataset;
+  if('deny'in d)return deny(t);
+  if(d.go)return go(d.go);
+  if(d.nav)return nav(d.nav);
+  if('close'in d){Snd.click();return closeAll()}
+  if(d.color){S.color=d.color;$$('#pyr g[data-color]').forEach(g=>g.classList.toggle('on',g.dataset.color===S.color));drawSpec();Snd.chirp();if(innerWidth<=1000)$('#spec').scrollIntoView({block:'start',behavior:'smooth'})}
+  if(d.ship){S.ship=d.ship;const f=document.activeElement===t;drawBay();drawShip();if(f)$(`#bay [data-ship=${S.ship}]`).focus();Snd.chirp()}
+  if(d.norm){S.norm=d.norm==='1';$$('[data-norm]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.norm==='1')===S.norm));$('#zoomw').hidden=S.norm;drawBay();Snd.click()}
+  if(d.cat){S.cat=d.cat;drawGrid();$(`[data-cat=${S.cat}]`).focus();Snd.click()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('.rd,[data-deny]'))Snd.humOn();else Snd.humOff()});
+document.addEventListener('pointerleave',()=>Snd.humOff());
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;drawGrid()}if(e.target.id==='zoom'){S.zoom=+e.target.value;drawBay()}});
+$$('dialog').forEach(d=>d.addEventListener('close',()=>{Snd.humOff();if(!$$('dialog').some(x=>x.open))cur=null}));
+$('#book').innerHTML=BOOKS.map((b,i)=>`<option value="${i+1}">Book ${i+1}: ${b}</option>`).join('');$('#book').value=S.clr;
+$('#book').addEventListener('change',e=>setClr(+e.target.value));
+$('#mode').addEventListener('click',()=>{S.mode=S.mode==='ares'?'society':'ares';store.set('mode',S.mode);chrome();Snd.noise(.18,.4,700);Snd.click()});
+$('#crt').addEventListener('click',()=>{S.crt=!S.crt;store.set('crt',S.crt);chrome();Snd.click()});
+$('#mute').addEventListener('click',()=>{S.snd=!S.snd;store.set('snd',S.snd);if(!S.snd)Snd.humOff();chrome();Snd.click()});
+$('#nav').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}">${ico(n[2])}${n[1]}</button>`).join('');
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(V[v]&&v!==S.view)nav(v,true)});
+let rw=innerWidth,rh=innerHeight,rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(rw===innerWidth&&rh===innerHeight)return;rw=innerWidth;rh=innerHeight;if(S.view==='map')drawMap();if(S.view==='hangar')drawBay()},120)});
+/* keep place when a new version of the page loads */
+window.claude?.hot?.snapshot?.(()=>({view:S.view,q:S.q,cat:S.cat,color:S.color,ship:S.ship}));
+const kept=window.claude?.hot?.data;if(kept){for(const k of ['q','cat','color','ship'])if(typeof kept[k]==='string')S[k]=kept[k]}
+
+chrome();nav(kept?.view||location.hash.slice(1)||'dashboard',true);
+
+/* ---------- boot ---------- */
+{
+  const b=$('#boot'),lines=['Handshake with orbital relay ......... ok','Sigil scan, both hands ............... accepted','Spoofing Board of Quality Control .... done','Decrypting lore partitions 1 to 6 ....',`Clearance: Book ${S.clr}, ${BOOKS[S.clr-1]}`,'Later partitions sealed. Welcome back.'];
+  if(S.clr===6)lines[5]='All partitions open. Welcome back.';
+  $('#bs').innerHTML=svg(ICON[S.mode==='ares'?'ares':'soc']);let i=0,tm;
+  const end=()=>{clearTimeout(tm);removeEventListener('keydown',key,true);if(!b.isConnected)return;b.remove();$('#app').inert=false;Snd.grant();$('#main').focus()};
+  const key=e=>{if(e.key==='Tab')return;e.preventDefault();e.stopPropagation();end()};
+  const step=()=>{if(i>=lines.length){tm=setTimeout(end,450);return}$('#bl').textContent+=lines[i++]+'\n';$('#pb i').style.width=i/lines.length*100+'%';if(Snd.ctx)Snd.noise(.03,.25,1800);tm=setTimeout(step,330)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||kept)end();else{$('#app').inert=true;addEventListener('keydown',key,true);b.addEventListener('click',end);step()}
+}
+}
+</script>
+</body>
+</html>
